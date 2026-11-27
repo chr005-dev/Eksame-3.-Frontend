@@ -1,0 +1,86 @@
+const PARKING_CONFIG = {
+  apiUrl: 'https://localhost:7054/Parking',
+  pollInterval: 5000,
+  requestTimeout: 8000,
+};
+
+const PARKING_ROWS = [
+  { key: 'row-top', label: 'Plads 1 til 9', ids: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+  { key: 'row-middle-top', label: 'Plads 10 til 18', ids: [10, 11, 12, 13, 14, 15, 16, 17, 18] },
+  { key: 'row-middle-bottom', label: 'Plads 19 til 27', ids: [19, 20, 21, 22, 23, 24, 25, 26, 27] },
+  { key: 'row-right', label: 'Plads 28 til 33', ids: [28, 29, 30, 31, 32, 33] },
+  { key: 'row-bottom-left', label: 'Plads 34 til 39', ids: [34, 35, 36, 37, 38, 39] },
+  { key: 'row-bottom-right', label: 'Plads 41 til 45', ids: [41, 42, 43, 44, 45] },
+];
+const SPACE_IDS = PARKING_ROWS.flatMap((row) => row.ids);
+
+function emptySpaces() {
+  return SPACE_IDS.map((id) => ({ id, lastSensorLog: null, status: 'unknown' }));
+}
+
+function normalizeSpaces(records) {
+  if (!Array.isArray(records)) throw new Error('Ugyldigt API-svar');
+  const byId = new Map();
+  records.forEach((record) => {
+    if (!record || typeof record !== 'object') throw new Error('Ugyldig parkeringsplads');
+    const id = Number(record.id);
+    if (!SPACE_IDS.includes(id)) return;
+    if (byId.has(id)) throw new Error('Dubleret parkeringsplads');
+    byId.set(id, {
+      id,
+      lastSensorLog: record.lastSensorLog ?? null,
+      status: record.isOccupied === true ? 'occupied' : record.isOccupied === false ? 'available' : 'unknown',
+    });
+  });
+  return emptySpaces().map((space) => byId.get(space.id) || space);
+}
+
+if (!window.Vue || !window.axios) {
+  document.querySelector('#load-error').hidden = false;
+} else {
+  let pollTimer;
+  let activeRequest;
+
+  Vue.createApp({
+    data() {
+      return {
+        rows: PARKING_ROWS,
+        spaces: emptySpaces(),
+        statusLabels: { available: 'Ledig', occupied: 'Optaget', unknown: 'Ukendt' },
+        loading: false,
+      };
+    },
+    computed: {
+      spacesById() { return Object.fromEntries(this.spaces.map((space) => [space.id, space])); },
+    },
+    methods: {
+      async fetchSpaces() {
+        if (this.loading) return;
+        const controller = new AbortController();
+        activeRequest = controller;
+        this.loading = true;
+        try {
+          const response = await axios.get(PARKING_CONFIG.apiUrl, {
+            timeout: PARKING_CONFIG.requestTimeout,
+            signal: controller.signal,
+            headers: { Accept: 'application/json' },
+          });
+          if (!controller.signal.aborted) this.spaces = normalizeSpaces(response.data);
+        } catch {
+          if (!controller.signal.aborted) this.spaces = emptySpaces();
+        } finally {
+          activeRequest = null;
+          this.loading = false;
+        }
+      },
+    },
+    mounted() {
+      this.fetchSpaces();
+      pollTimer = window.setInterval(() => this.fetchSpaces(), PARKING_CONFIG.pollInterval);
+    },
+    beforeUnmount() {
+      window.clearInterval(pollTimer);
+      activeRequest?.abort();
+    },
+  }).mount('#app');
+}
