@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parkering</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js" defer></script>
+  <script src="index.js" defer></script>
+</head>
+<body>
+  <main id="app" v-cloak>
+    <h1>Parkering</h1>
+    <div class="map-scroll" tabindex="0" role="region" aria-label="Parkeringsområde">
+      <div class="parking-lot">
+        <div v-for="row in rows" :key="row.key" class="parking-row" :class="row.key" :aria-label="row.label" role="group">
+          <article v-for="id in row.ids" :key="id" class="parking-space" :class="'space-' + spacesById[id].status" :aria-label="'Plads ' + id + ': ' + statusLabels[spacesById[id].status]">
+            <span class="space-number">{{ id }}</span>
+            <span class="space-status">{{ statusLabels[spacesById[id].status] }}</span>
+          </article>
+        </div>
+        <div class="entrance">IND / UD</div>
+      </div>
+    </div>
+  </main>
+  <noscript>Slå JavaScript til for at se parkeringsoversigten.</noscript>
+  <p id="load-error" hidden>Kunne ikke indlæse oversigten.</p>
+</body>
+</html>
