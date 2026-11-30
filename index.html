@@ -12,6 +12,7 @@
 <body>
   <main id="app" v-cloak>
     <h1>Parkering</h1>
+    <p><a href="nummerplade.html">Nummerpladeopslag</a></p>
     <div class="map-scroll" tabindex="0" role="region" aria-label="Parkeringsområde">
       <div class="parking-lot">
         <div v-for="row in rows" :key="row.key" class="parking-row" :class="row.key" :aria-label="row.label" role="group">

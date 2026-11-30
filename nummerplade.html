@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nummerpladeopslag</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p><a href="index.html">Tilbage til parkering</a></p>
+    <h1>Nummerpladeopslag</h1>
+    <form id="plate-search">
+      <label for="plate">Nummerplade</label>
+      <input id="plate" placeholder="AB12345" autocomplete="off" required>
+      <button type="submit">S&oslash;g</button>
+    </form>
+
+    <p id="search-status" role="status"></p>
+    <section id="vehicle" hidden>
+      <h2>K&oslash;ret&oslash;jsoplysninger</h2>
+      <dl>
+        <dt>M&aelig;rke</dt>
+        <dd id="make"></dd>
+        <dt>Model</dt>
+        <dd id="model"></dd>
+        <dt>Seneste synsdato</dt>
+        <dd id="inspection-date"></dd>
+      </dl>
+    </section>
+  </main>
+  <script>
+    const apiUrl = 'https://localhost:7054/api/vehicles';
+    const form = document.querySelector('#plate-search');
+    const input = document.querySelector('#plate');
+    const button = form.querySelector('button');
+    const status = document.querySelector('#search-status');
+    const result = document.querySelector('#vehicle');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const plate = input.value.replace(/\s+/g, '').toUpperCase();
+      result.hidden = true;
+
+      if (!/^[A-Z0-9]{2,7}$/.test(plate)) {
+        status.textContent = 'Indtast en nummerplade med 2 til 7 bogstaver eller tal.';
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = 'Sl?r nummerpladen op?';
+
+      try {
+        const response = await fetch(apiUrl + '/' + encodeURIComponent(plate));
+        if (response.status === 400 || response.status === 404) {
+          status.textContent = response.status === 400
+            ? 'Nummerpladen har et ugyldigt format.'
+            : 'Nummerpladen blev ikke fundet.';
+          return;
+        }
+        if (!response.ok) throw new Error('Opslag mislykkedes');
+
+        const vehicle = await response.json();
+        const inspectionDate = vehicle.lastInspectionDate
+          ? new Date(vehicle.lastInspectionDate)
+          : null;
+
+        document.querySelector('#make').textContent = vehicle.make || 'Ukendt';
+        document.querySelector('#model').textContent = vehicle.model || 'Ukendt';
+        document.querySelector('#inspection-date').textContent =
+          inspectionDate && !Number.isNaN(inspectionDate.getTime())
+            ? inspectionDate.toLocaleDateString('da-DK', { timeZone: 'Europe/Copenhagen' })
+            : 'Ikke oplyst';
+
+        result.hidden = false;
+        status.textContent = '';
+      } catch {
+        status.textContent = 'Opslaget kunne ikke gennemf?res. Pr?v igen senere.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
