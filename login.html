@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parkering</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js" defer></script>
+  <script src="index.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <h1>Login</h1>
+    <div v-if="!loggedIn">
+            <input v-model="auth.username" placeholder="Username" type="text">
+            <input v-model="auth.password" placeholder="Password" type="password">
+            <button @click="login">Login</button>
+            <p v-if="authMessage">{{ authMessage }}</p>
+        </div>
+        <div v-else>
+            <p>
+                Logged in as {{ auth.username }}, role: {{ role }}
+                <button @click="logout">Logout</button>
+            </p>
+        </div>
+
+        <div v-if="role=='Admin'">
+            <p>Hey hey</p>
+        </div>
+  </main>
+</body>
+</html>
