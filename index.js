@@ -1,8 +1,10 @@
 const PARKING_CONFIG = {
-  apiUrl: 'https://localhost:7054/Parking',
+  apiUrl: 'https://localhost:7054/api/Parking',
   pollInterval: 5000,
   requestTimeout: 8000,
 };
+
+const authUrl = "https://localhost:7054/api/Auth/login";
 
 const PARKING_ROWS = [
   { key: 'row-top', label: 'Plads 1 til 9', ids: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
@@ -48,6 +50,11 @@ if (!window.Vue || !window.axios) {
         spaces: emptySpaces(),
         statusLabels: { available: 'Ledig', occupied: 'Optaget', unknown: 'Ukendt' },
         loading: false,
+        auth: { username: "", password: "" },
+        loggedIn: false,
+        authMessage: null,
+        jwtToken: null,
+        role: null
       };
     },
     computed: {
@@ -73,6 +80,17 @@ if (!window.Vue || !window.axios) {
           this.loading = false;
         }
       },
+      login() {
+        axios.post(authUrl, this.auth)
+          .then(response => {
+            this.jwtToken = response.data.token;
+            this.role = response.data.role;
+            this.loggedIn = true;
+            this.authMessage = "Authentication successful";
+          }).catch(ex => {
+            this.authMessage = "Authentication failed - " + ex.message;
+          });
+        },
     },
     mounted() {
       this.fetchSpaces();
