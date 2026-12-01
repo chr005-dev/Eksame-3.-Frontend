@@ -13,13 +13,13 @@
   <main id="app">
     <h1>Login</h1>
     <div v-if="!loggedIn">
-            <input v-model="auth.username" placeholder="Username" type="text">
-            <input v-model="auth.password" placeholder="Password" type="password">
-            <button @click="login">Login</button>
+            <input v-model="auth.username" placeholder="Username" type="text" id="Username">
+            <input v-model="auth.password" placeholder="Password" type="password" id="Password">
+            <button @click="login" id="loginButton">Login</button>
             <p v-if="authMessage">{{ authMessage }}</p>
         </div>
         <div v-else>
-            <p>
+            <p id="loginMessage">
                 Logged in as {{ auth.username }}, role: {{ role }}
                 <button @click="logout">Logout</button>
             </p>

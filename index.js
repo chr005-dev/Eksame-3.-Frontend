@@ -1,5 +1,5 @@
 const PARKING_CONFIG = {
-  apiUrl: 'https://localhost:7054/api/Parking',
+  apiUrl: 'https://localhost:7054/Parking',
   pollInterval: 5000,
   requestTimeout: 8000,
 };
