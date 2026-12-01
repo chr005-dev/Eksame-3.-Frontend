@@ -87,6 +87,8 @@ if (!window.Vue || !window.axios) {
             this.role = response.data.role;
             this.loggedIn = true;
             this.authMessage = "Authentication successful";
+            sessionStorage.setItem("adminToken", response.data.token);
+            window.location.href = "admin.html";
           }).catch(ex => {
             this.authMessage = "Authentication failed - " + ex.message;
           });
