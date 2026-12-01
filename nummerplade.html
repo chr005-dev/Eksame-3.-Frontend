@@ -10,27 +10,32 @@
   <script src="nummerplade.js" defer></script>
 </head>
 <body>
-  <main id="app" v-cloak>
-    <p><a href="index.html">Tilbage til parkering</a></p>
-    <h1>Nummerpladeopslag</h1>
-    <form id="plate-search" @submit.prevent="getVehicle">
-      <label for="plate">Nummerplade</label>
-      <input id="plate" v-model="plate" placeholder="AB12345" autocomplete="off" required>
-      <button type="submit" :disabled="loading">S&oslash;g</button>
-    </form>
+  <main id="app" class="plate-page" v-cloak>
+    <a class="plate-back" href="admin.html">Tilbage til administration</a>
 
-    <p id="search-status" role="status">{{ message }}</p>
-    <section id="vehicle" v-if="vehicle">
-      <h2>K&oslash;ret&oslash;jsoplysninger</h2>
-      <dl>
-        <dt>M&aelig;rke</dt>
-        <dd id="make">{{ vehicle.make || 'Ukendt' }}</dd>
-        <dt>Model</dt>
-        <dd id="model">{{ vehicle.model || 'Ukendt' }}</dd>
-        <dt>Seneste synsdato</dt>
-        <dd id="inspection-date">{{ formatDate(vehicle.inspectionDate) }}</dd>
-      </dl>
-    </section>
+    <div class="plate-card">
+      <h1>Nummerpladeopslag</h1>
+      <form id="plate-search" @submit.prevent="getVehicle">
+        <label for="plate">Nummerplade</label>
+        <div class="plate-search-row">
+          <input id="plate" v-model="plate" placeholder="AB12345" autocomplete="off" required>
+          <button type="submit" :disabled="loading">S&oslash;g</button>
+        </div>
+      </form>
+
+      <p id="search-status" role="status">{{ message }}</p>
+      <section id="vehicle" v-if="vehicle">
+        <h2>K&oslash;ret&oslash;jsoplysninger</h2>
+        <dl>
+          <dt>M&aelig;rke</dt>
+          <dd id="make">{{ vehicle.make || 'Ukendt' }}</dd>
+          <dt>Model</dt>
+          <dd id="model">{{ vehicle.model || 'Ukendt' }}</dd>
+          <dt>Seneste synsdato</dt>
+          <dd id="inspection-date">{{ formatDate(vehicle.inspectionDate) }}</dd>
+        </dl>
+      </section>
+    </div>
   </main>
   <noscript>Slå JavaScript til for at slå nummerplader op.</noscript>
 </body>

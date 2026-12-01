@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Administration</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js"
+    defer>
+  </script>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js"
+    defer>
+  </script>
+
+  <script src="admin.js" defer></script>
+</head>
+
+<body>
+  <div id="admin-app" v-cloak>
+    <nav class="navbar" aria-label="Administrationsmenu">
+      <a href="index.html">Forside</a>
+      <a href="nummerplade.html">Nummerpladeopslag</a>
+      <button class="nav-button" @click="logout">Log ud</button>
+    </nav>
+
+    <main class="admin-page">
+      <h1>Administration</h1>
+
+      <div class="admin-content">
+        <section class="admin-panel" aria-labelledby="parking-heading">
+          <h2 id="parking-heading">Registrerede parkeringspladser</h2>
+
+          <p v-if="loading" role="status">
+            Henter parkeringspladser…
+          </p>
+
+          <p v-else-if="error" role="alert">
+            {{ error }}
+          </p>
+
+          <p v-else-if="spaces.length === 0" role="status">
+            Ingen parkeringspladser registreret
+          </p>
+
+          <ul v-else class="admin-list" aria-label="Registrerede parkeringspladser">
+            <li v-for="space in spaces" :key="space.id">
+              <strong>Plads {{ space.id }}</strong>
+              <span>{{ statusText(space.isOccupied) }}</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <noscript>Slå JavaScript til for at bruge administrationen.</noscript>
+</body>
+</html>
