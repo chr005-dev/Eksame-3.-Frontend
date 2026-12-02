@@ -50,6 +50,10 @@ Vue.createApp({
       spaces: [],
       loading: true,
       error: "",
+      pollTimer: null,
+      clockTimer: null,
+      now: Date.now(),
+      fetching: false,
       history: [],
       historyRecords: [],
       historyWeek: null,
@@ -132,7 +136,7 @@ Vue.createApp({
         return;
       }
 
-      this.loading = true;
+      if (this.fetching) return; this.fetching = true;
       this.error = "";
 
       try {
@@ -171,6 +175,7 @@ Vue.createApp({
           : "Parkeringspladserne kunne ikke hentes. Prøv igen senere.";
       } finally {
         this.loading = false;
+        this.fetching = false;
       }
     },
       async fetchHistory(id) {
@@ -267,6 +272,7 @@ Vue.createApp({
         this.historyLoading = false;
       }
     }
+    
   },
 
     statusText(isOccupied) {
@@ -280,6 +286,39 @@ Vue.createApp({
       if (isOccupied === false) return "space-available";
       return "space-unknown";
     },
+    sensorStatus(lastSensorLog) {
+    if (!lastSensorLog) {
+        return "Ukendt";
+    }
+
+    const utcLog = /Z$|[+-]\d{2}:\d{2}$/.test(lastSensorLog)
+        ? lastSensorLog
+        : lastSensorLog + "Z";
+
+    const lastLog = new Date(utcLog).getTime();
+
+    if (Number.isNaN(lastLog)) {
+        return "Ukendt";
+    }
+
+    const secondsSinceLastLog =
+        (this.now - lastLog) / 1000;
+
+    if (secondsSinceLastLog >= 60) {
+        return "Offline";
+    }
+
+    return "Online";
+},
+
+sensorStatusClass(lastSensorLog) {
+    const status = this.sensorStatus(lastSensorLog);
+
+    if (status === "Online") return "space-available";
+    if (status === "Offline") return "space-occupied";
+
+    return "space-unknown";
+},
 
     formatTimestamp(value) {
       if (!value) return "Intet tidspunkt registreret";
@@ -316,5 +355,9 @@ Vue.createApp({
 
   mounted() {
     this.fetchSpaces();
+    this.pollTimer = setInterval(() => { this.fetchSpaces(); }, 5000);
+    this.clockTimer = setInterval(() => { this.now = Date.now(); }, 1000); },
+    beforeUnmount() { clearInterval(this.pollTimer); clearInterval(this.clockTimer);
+
   }
 }).mount("#admin-app");
