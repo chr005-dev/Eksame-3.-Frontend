@@ -1,14 +1,60 @@
+function toDateInputValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 Vue.createApp({
   data() {
+    const today = new Date();
+
     return {
       spaces: [],
       loading: true,
       error: "",
       history: [],
+      historyRecords: [],
       historyLoading: false,
       historyError: "",
-      historySpaceId: null
+      historySpaceId: null,
+      historyMode: "week",
+      historyDate: toDateInputValue(today)
     };
+  },
+
+  computed: {
+    historyDateOptions() {
+      const today = new Date();
+
+      return Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(
+          today.getFullYear(),
+          today.getMonth(),
+          today.getDate() - 6 + index
+        );
+
+        return {
+          value: toDateInputValue(date),
+          label: `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`
+        };
+      });
+    },
+
+    selectedDayHistory() {
+      if (!this.historyDate) return [];
+
+      const [year, month, day] = this.historyDate.split("-").map(Number);
+
+      return this.historyRecords.filter(change => {
+        const date = new Date(change.timestamp);
+
+        return date.getFullYear() === year
+          && date.getMonth() === month - 1
+          && date.getDate() === day;
+      });
+    }
   },
 
   methods: {
@@ -71,8 +117,11 @@ Vue.createApp({
 
     this.historySpaceId = id;
     this.history = [];
+    this.historyRecords = [];
     this.historyError = "";
     this.historyLoading = true;
+    this.historyMode = "week";
+    this.historyDate = toDateInputValue(new Date());
 
     try {
       const response = await axios.get(
@@ -102,6 +151,8 @@ Vue.createApp({
         .sort((a, b) =>
           new Date(a.timestamp) - new Date(b.timestamp)
         );
+
+      this.historyRecords = records;
 
       const statusAtPeriodStart = records
         .filter(change => new Date(change.timestamp) <= start)
@@ -165,6 +216,17 @@ Vue.createApp({
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(date);
+    },
+
+    formatTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Ukendt";
+
+      return new Intl.DateTimeFormat("da-DK", {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit"
