@@ -79,40 +79,105 @@
   aria-labelledby="history-heading"
 >
   <h2 id="history-heading">
-    Historik for plads {{ historySpaceId }} – seneste syv dage
+    Historik for plads {{ historySpaceId }} –
+    {{ historyMode === "day" ? "valgt dato" : "seneste syv dage" }}
   </h2>
+
+  <div class="history-mode-toggle" role="group" aria-label="Vælg historikvisning">
+    <button
+      type="button"
+      :aria-pressed="historyMode === 'week'"
+      @click="historyMode = 'week'"
+    >
+      Seneste 7 dage
+    </button>
+    <button
+      type="button"
+      :aria-pressed="historyMode === 'day'"
+      @click="historyMode = 'day'"
+    >
+      Vælg dato
+    </button>
+  </div>
+
+  <div
+    v-if="historyMode === 'day'"
+    class="history-date-options"
+    role="group"
+    aria-label="Vælg dato"
+  >
+    <button
+      v-for="date in historyDateOptions"
+      :key="date.value"
+      type="button"
+      :aria-pressed="historyDate === date.value"
+      @click="historyDate = date.value"
+    >
+      {{ date.label }}
+    </button>
+  </div>
 
   <p v-if="historyLoading" role="status">Henter historik…</p>
   <p v-else-if="historyError" role="alert">{{ historyError }}</p>
 
-  <div v-else class="admin-table-wrap">
-    <table class="admin-table">
-      <thead>
-        <tr>
-          <th scope="col">Status</th>
-          <th scope="col">Fra</th>
-          <th scope="col">Til</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="change in history"
-          :key="change.timestamp + '-' + change.isPeriodStart"
-        >
-          <td>
-            <span class="admin-status" :class="statusClass(change.isOccupied)">
-              {{ statusText(change.isOccupied) }}
-            </span>
-          </td>
-          <td>{{ formatTimestamp(change.fromTimestamp) }}</td>
-          <td>
-            {{ change.toTimestamp
-              ? formatTimestamp(change.toTimestamp)
-              : "Igangværende" }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <div v-else>
+    <div v-if="historyMode === 'week'" class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col">Fra</th>
+            <th scope="col">Til</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="change in history"
+            :key="change.timestamp + '-' + change.isPeriodStart"
+          >
+            <td>
+              <span class="admin-status" :class="statusClass(change.isOccupied)">
+                {{ statusText(change.isOccupied) }}
+              </span>
+            </td>
+            <td>{{ formatTimestamp(change.fromTimestamp) }}</td>
+            <td>
+              {{ change.toTimestamp
+                ? formatTimestamp(change.toTimestamp)
+                : "Igangværende" }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p v-else-if="selectedDayHistory.length === 0" role="status">
+      Ingen statusændringer registreret på denne dato
+    </p>
+
+    <div v-else class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Tidspunkt</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="change in selectedDayHistory"
+            :key="change.timestamp"
+          >
+            <td>{{ formatTime(change.timestamp) }}</td>
+            <td>
+              <span class="admin-status" :class="statusClass(change.isOccupied)">
+                {{ statusText(change.isOccupied) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 

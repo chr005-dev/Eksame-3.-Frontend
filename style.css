@@ -274,3 +274,49 @@ h1 { margin: 0 0 24px; font-size: 28px; }
   border-radius: 4px;
   font-weight: 600;
 }
+
+.history-mode-toggle {
+  display: flex;
+  margin: 12px 16px;
+  overflow: hidden;
+  border: 1px solid #aaa;
+  border-radius: 999px;
+  background: #e5e5e5;
+}
+
+.history-mode-toggle button {
+  flex: 1;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.history-mode-toggle button[aria-pressed="true"] {
+  border-radius: 999px;
+  background: #222;
+  color: white;
+}
+
+.history-date-options {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.history-date-options button {
+  padding: 8px 4px;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+  background: #eee;
+  font: inherit;
+  cursor: pointer;
+}
+
+.history-date-options button[aria-pressed="true"] {
+  border-color: #222;
+  background: #222;
+  color: white;
+}
