@@ -33,28 +33,89 @@
       <h1>Administration</h1>
 
       <div class="admin-content">
-        <section class="admin-panel" aria-labelledby="parking-heading">
-          <h2 id="parking-heading">Registrerede parkeringspladser</h2>
+<section class="admin-panel" aria-labelledby="parking-heading">
+  <h2 id="parking-heading">Registrerede parkeringspladser</h2>
 
-          <p v-if="loading" role="status">
-            Henter parkeringspladser…
-          </p>
+  <p v-if="loading" role="status">
+    Henter parkeringspladser…
+  </p>
 
-          <p v-else-if="error" role="alert">
-            {{ error }}
-          </p>
+  <p v-else-if="error" role="alert">
+    {{ error }}
+  </p>
 
-          <p v-else-if="spaces.length === 0" role="status">
-            Ingen parkeringspladser registreret
-          </p>
+  <p v-else-if="spaces.length === 0" role="status">
+    Ingen parkeringspladser registreret
+  </p>
 
-          <ul v-else class="admin-list" aria-label="Registrerede parkeringspladser">
-            <li v-for="space in spaces" :key="space.id">
-              <strong>Plads {{ space.id }}</strong>
-              <span>{{ statusText(space.isOccupied) }}</span>
-            </li>
-          </ul>
-        </section>
+  <div v-else class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Parkeringsplads</th>
+          <th scope="col">Status</th>
+          <th scope="col">Seneste log</th>
+          <th scope="col">Historik</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="space in spaces" :key="space.id">
+          <td>Plads {{ space.id }}</td>
+          <td>
+            <span class="admin-status" :class="statusClass(space.isOccupied)">
+              {{ statusText(space.isOccupied) }}
+            </span>
+          </td>
+          <td>{{ formatTimestamp(space.lastSensorLog) }}</td>
+          <td><button type="button" @click="fetchHistory(space.id)">Vis historik</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section
+  v-if="historySpaceId !== null"
+  class="admin-panel"
+  aria-labelledby="history-heading"
+>
+  <h2 id="history-heading">
+    Historik for plads {{ historySpaceId }} – seneste syv dage
+  </h2>
+
+  <p v-if="historyLoading" role="status">Henter historik…</p>
+  <p v-else-if="historyError" role="alert">{{ historyError }}</p>
+
+  <div v-else class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Status</th>
+          <th scope="col">Fra</th>
+          <th scope="col">Til</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="change in history"
+          :key="change.timestamp + '-' + change.isPeriodStart"
+        >
+          <td>
+            <span class="admin-status" :class="statusClass(change.isOccupied)">
+              {{ statusText(change.isOccupied) }}
+            </span>
+          </td>
+          <td>{{ formatTimestamp(change.fromTimestamp) }}</td>
+          <td>
+            {{ change.toTimestamp
+              ? formatTimestamp(change.toTimestamp)
+              : "Igangværende" }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
       </div>
     </main>
   </div>
