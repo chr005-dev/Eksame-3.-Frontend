@@ -54,6 +54,7 @@
                 <tr>
                   <th scope="col">Parkeringsplads</th>
                   <th scope="col">Status</th>
+                  <th scope="col">Sensorstatus</th>
                   <th scope="col">Seneste log</th>
                   <th scope="col">Historik</th>
                 </tr>
@@ -65,6 +66,12 @@
                     <span class="admin-status" :class="statusClass(space.isOccupied)">
                       {{ statusText(space.isOccupied) }}
                     </span>
+                    <div v-if="sensorStatus(space.lastSensorLog) === 'Offline'"> <small>Muligvis forældet</small> </div>
+                    </td> 
+                  <td>
+                  <span class="admin-status" :class="sensorStatusClass(space.lastSensorLog)"> {{ sensorStatus(space.lastSensorLog) }} </span>
+                  <div v-if="sensorStatus(space.lastSensorLog) === 'Offline'"> <small>Ingen registrering i mindst 60 sekunder</small>
+                   </div>
                   </td>
                   <td>{{ formatTimestamp(space.lastSensorLog) }}</td>
                   <td>
