@@ -23,6 +23,11 @@
 
 <body>
   <div id="admin-app" v-cloak>
+    <div v-if="notification && now < notificationUntil" class="sensor-toast" role="alert">
+      <strong>Sensoradvarsel</strong>
+       <p>{{ notification }}</p>
+        <small>Ingen registrering i mindst 60 sekunder</small>
+    </div>
     <nav class="navbar" aria-label="Administrationsmenu">
       <a href="index.html">Forside</a>
       <a href="nummerplade.html">Nummerpladeopslag</a>
