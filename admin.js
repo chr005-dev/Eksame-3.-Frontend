@@ -6,6 +6,42 @@ function toDateInputValue(date) {
   return `${year}-${month}-${day}`;
 }
 
+const parkingMinutesFormat = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 1 });
+const historyDateFormat = new Intl.DateTimeFormat("da-DK", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric"
+});
+
+function averageParkingMinutes(records, period) {
+  let occupiedSince = null;
+  let totalDuration = 0;
+  let completed = 0;
+
+  // Records are chronological. Use the full duration even if the stay started before the period.
+  for (const change of records) {
+    const timestamp = new Date(change.timestamp).getTime();
+    if (timestamp > period.end.getTime()) break;
+
+    if (change.isOccupied === true) {
+      occupiedSince ??= timestamp;
+      continue;
+    }
+
+    if (change.isOccupied === false && occupiedSince !== null
+        && timestamp >= period.start.getTime() && timestamp > occupiedSince) {
+      totalDuration += timestamp - occupiedSince;
+      completed++;
+    }
+
+    occupiedSince = null;
+  }
+
+  return completed > 0 ? totalDuration / completed / 60_000 : null;
+}
+
+let historyRequestId = 0;
+
 Vue.createApp({
   data() {
     const today = new Date();
@@ -16,6 +52,7 @@ Vue.createApp({
       error: "",
       history: [],
       historyRecords: [],
+      historyWeek: null,
       historyLoading: false,
       historyError: "",
       historySpaceId: null,
@@ -40,6 +77,35 @@ Vue.createApp({
           label: `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`
         };
       });
+    },
+
+    historyPeriod() {
+      if (!this.historyWeek) return null;
+      if (this.historyMode === "week") return this.historyWeek;
+      if (!this.historyDate) return null;
+
+      const [year, month, day] = this.historyDate.split("-").map(Number);
+      const start = new Date(year, month - 1, day);
+      const nextDay = new Date(year, month - 1, day + 1);
+      const end = new Date(Math.min(this.historyWeek.end.getTime(), nextDay.getTime() - 1));
+      return { start, end };
+    },
+
+    historyPeriodLabel() {
+      if (!this.historyPeriod) return "";
+
+      const start = historyDateFormat.format(this.historyPeriod.start);
+      if (this.historyMode === "day") return start;
+      return start + " – " + historyDateFormat.format(this.historyPeriod.end);
+    },
+
+    averageParkingTime() {
+      if (!this.historyPeriod) return null;
+
+      const minutes = averageParkingMinutes(this.historyRecords, this.historyPeriod);
+      if (minutes === null) return null;
+      if (minutes < 0.1) return "under 0,1 min.";
+      return parkingMinutesFormat.format(minutes) + " min.";
     },
 
     selectedDayHistory() {
@@ -115,9 +181,11 @@ Vue.createApp({
       return;
     }
 
+    const requestId = ++historyRequestId;
     this.historySpaceId = id;
     this.history = [];
     this.historyRecords = [];
+    this.historyWeek = null;
     this.historyError = "";
     this.historyLoading = true;
     this.historyMode = "week";
@@ -133,6 +201,8 @@ Vue.createApp({
           }
         }
       );
+
+      if (requestId !== historyRequestId) return;
 
       if (!Array.isArray(response.data)) {
         throw new Error("Ugyldigt svar fra API'et");
@@ -153,6 +223,7 @@ Vue.createApp({
         );
 
       this.historyRecords = records;
+      this.historyWeek = { start, end: now };
 
       const statusAtPeriodStart = records
         .filter(change => new Date(change.timestamp) <= start)
@@ -181,6 +252,8 @@ Vue.createApp({
         toTimestamp: entries[index + 1]?.timestamp ?? null
       }));
     } catch (error) {
+      if (requestId !== historyRequestId) return;
+
       if (error.response?.status === 401) {
         this.logout();
         return;
@@ -190,7 +263,9 @@ Vue.createApp({
         ? "Du har ikke administratoradgang."
         : "Historikken kunne ikke hentes. Prøv igen senere.";
     } finally {
-      this.historyLoading = false;
+      if (requestId === historyRequestId) {
+        this.historyLoading = false;
+      }
     }
   },
 
