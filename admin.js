@@ -54,6 +54,9 @@ Vue.createApp({
       clockTimer: null,
       now: Date.now(),
       fetching: false,
+      prievousSensorStatus: {},
+      notification: "",
+      notificationUntil: 0,
       history: [],
       historyRecords: [],
       historyWeek: null,
@@ -319,6 +322,16 @@ sensorStatusClass(lastSensorLog) {
 
     return "space-unknown";
 },
+checkSensorStatusChanges() {
+    for   (const space of this.spaces) {
+      const currentStatus = this.sensorStatus(space.lastSensorLog);
+      const previousStatus = this.previousSensorStatuses[space.id];
+      if (previousStatus === "Online" && currentStatus === "Offline") { this.notification = `Parkeringsplads ${space.id}: Sensor offline`; this.notificationUntil = Date.now() + 8000;
+    }
+    this.previousSensorStatuses[space.id] = currentStatus;
+  }
+},
+
 
     formatTimestamp(value) {
       if (!value) return "Intet tidspunkt registreret";
@@ -356,7 +369,7 @@ sensorStatusClass(lastSensorLog) {
   mounted() {
     this.fetchSpaces();
     this.pollTimer = setInterval(() => { this.fetchSpaces(); }, 5000);
-    this.clockTimer = setInterval(() => { this.now = Date.now(); }, 1000); },
+    this.clockTimer = setInterval(() => { this.now = Date.now(); this.checkSensorAlerts(); }, 1000); },
     beforeUnmount() { clearInterval(this.pollTimer); clearInterval(this.clockTimer);
 
   }
