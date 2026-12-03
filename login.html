@@ -10,24 +10,36 @@
   <script src="index.js" defer></script>
 </head>
 <body>
-  <main id="app">
-    <h1>Login</h1>
-    <form v-if="!loggedIn" @submit.prevent="login">
-            <input v-model="auth.username" placeholder="Username" type="text" id="Username">
-            <input v-model="auth.password" placeholder="Password" type="password" id="Password">
-            <button type="submit" id="loginButton">Login</button>
-            <p v-if="authMessage">{{ authMessage }}</p>
-        </form>
-        <div v-else>
-            <p id="loginMessage">
-                Logged in as {{ auth.username }}, role: {{ role }}
-                <button @click="logout">Logout</button>
-            </p>
+  <nav class="navbar" aria-label="Hovedmenu">
+    <a class="nav-brand" href="index.html">
+      <span class="brand-icon" aria-hidden="true">P</span>
+      <span>SmartParking</span>
+    </a>
+  </nav>
+  <main id="app" class="login-page">
+    <div class="login-card">
+      <h1>Login</h1>
+      <form v-if="!loggedIn" @submit.prevent="login">
+        <div class="login-field">
+          <input v-model="auth.username" placeholder="Username" type="text" id="Username">
         </div>
+        <div class="login-field">
+          <input v-model="auth.password" placeholder="Password" type="password" id="Password">
+        </div>
+        <button type="submit" id="loginButton">Login</button>
+        <p v-if="authMessage">{{ authMessage }}</p>
+      </form>
+      <div v-else>
+        <p id="loginMessage">
+          Logged in as {{ auth.username }}, role: {{ role }}
+          <button @click="logout">Logout</button>
+        </p>
+      </div>
 
-        <div v-if="role=='Admin'">
-            <p>Hey hey</p>
-        </div>
+      <div v-if="role=='Admin'">
+        <p>Hey hey</p>
+      </div>
+    </div>
   </main>
 </body>
 </html>

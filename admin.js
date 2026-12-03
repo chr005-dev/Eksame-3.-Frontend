@@ -276,7 +276,7 @@ Vue.createApp({
         this.historyLoading = false;
       }
     }
-    
+
   },
 
     statusText(isOccupied) {
