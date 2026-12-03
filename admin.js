@@ -126,7 +126,7 @@ Vue.createApp({
         return date.getFullYear() === year
           && date.getMonth() === month - 1
           && date.getDate() === day;
-      });
+      }).reverse();
     }
   },
 
@@ -254,11 +254,12 @@ Vue.createApp({
         }))
       ];
 
+      // Calculate each interval before reversing the display order.
       this.history = entries.map((change, index) => ({
         ...change,
         fromTimestamp: change.timestamp,
         toTimestamp: entries[index + 1]?.timestamp ?? null
-      }));
+      })).reverse();
     } catch (error) {
       if (requestId !== historyRequestId) return;
 
