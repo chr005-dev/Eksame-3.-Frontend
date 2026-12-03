@@ -88,7 +88,7 @@ if (!window.Vue || !window.axios) {
             this.loggedIn = true;
             this.authMessage = "Authentication successful";
             sessionStorage.setItem("adminToken", response.data.token);
-            window.location.href = "admin.html";
+            window.location.replace("admin.html");
           }).catch(ex => {
               if (ex.response?.status === 401) {
                   this.authMessage = "Forkert brugernavn eller adgangskode";
@@ -97,12 +97,29 @@ if (!window.Vue || !window.axios) {
               }
           });
         },
+
+      updateAdminNavigation(event) {
+        if (event && !event.persisted) return;
+
+        const hasAdminSession = Boolean(sessionStorage.getItem("adminToken"));
+        const adminLink = document.getElementById("admin-navigation-link");
+
+        if (adminLink) {
+          adminLink.href = hasAdminSession ? "admin.html" : "login.html";
+          adminLink.textContent = hasAdminSession ? "Administration" : "Log ind";
+        } else if (hasAdminSession && this.$el.querySelector("#loginButton")) {
+          window.location.replace("admin.html");
+        }
+      },
     },
     mounted() {
+      this.updateAdminNavigation();
+      window.addEventListener("pageshow", this.updateAdminNavigation);
       this.fetchSpaces();
       pollTimer = window.setInterval(() => this.fetchSpaces(), PARKING_CONFIG.pollInterval);
     },
     beforeUnmount() {
+      window.removeEventListener("pageshow", this.updateAdminNavigation);
       window.clearInterval(pollTimer);
       activeRequest?.abort();
     },
