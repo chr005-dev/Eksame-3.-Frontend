@@ -18,7 +18,7 @@
       <form id="plate-search" @submit.prevent="getVehicle">
         <label for="plate">Nummerplade</label>
         <div class="plate-search-row">
-          <input id="plate" v-model="plate" placeholder="AB12345" autocomplete="off" required>
+          <input id="plate" v-model="plate" placeholder="AB12345" autocomplete="off">
           <button type="submit" :disabled="loading">S&oslash;g</button>
         </div>
       </form>
