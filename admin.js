@@ -29,7 +29,7 @@ function averageParkingMinutes(records, period) {
     }
 
     if (change.isOccupied === false && occupiedSince !== null
-        && timestamp >= period.start.getTime() && timestamp > occupiedSince) {
+      && timestamp >= period.start.getTime() && timestamp > occupiedSince) {
       totalDuration += timestamp - occupiedSince;
       completed++;
     }
@@ -181,104 +181,107 @@ Vue.createApp({
         this.fetching = false;
       }
     },
-      async fetchHistory(id) {
-    const token = sessionStorage.getItem("adminToken");
+    async fetchHistory(id) {
+      const token = sessionStorage.getItem("adminToken");
 
-    if (!token) {
-      window.location.replace("login.html");
-      return;
-    }
-
-    const requestId = ++historyRequestId;
-    this.historySpaceId = id;
-    this.history = [];
-    this.historyRecords = [];
-    this.historyWeek = null;
-    this.historyError = "";
-    this.historyLoading = true;
-    this.historyMode = "week";
-    this.historyDate = toDateInputValue(new Date());
-
-    try {
-      const response = await axios.get(
-        `https://localhost:7054/Parking/history?id=${encodeURIComponent(id)}`,
-        {
-          timeout: 8000,
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-
-      if (requestId !== historyRequestId) return;
-
-      if (!Array.isArray(response.data)) {
-        throw new Error("Ugyldigt svar fra API'et");
-      }
-
-      const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      start.setDate(start.getDate() - 6);
-
-      const records = response.data
-        .filter(change =>
-          change &&
-          change.timestamp &&
-          !Number.isNaN(new Date(change.timestamp).getTime())
-        )
-        .sort((a, b) =>
-          new Date(a.timestamp) - new Date(b.timestamp)
-        );
-
-      this.historyRecords = records;
-      this.historyWeek = { start, end: now };
-
-      const statusAtPeriodStart = records
-        .filter(change => new Date(change.timestamp) <= start)
-        .slice(-1)[0];
-
-      const changesAfterStart = records.filter(change => {
-        const timestamp = new Date(change.timestamp);
-        return timestamp > start && timestamp <= now;
-      });
-
-      const entries = [
-        {
-          timestamp: start.toISOString(),
-          isOccupied: statusAtPeriodStart?.isOccupied ?? null,
-          isPeriodStart: true
-        },
-        ...changesAfterStart.map(change => ({
-          ...change,
-          isPeriodStart: false
-        }))
-      ];
-
-      // Calculate each interval before reversing the display order.
-      this.history = entries.map((change, index) => ({
-        ...change,
-        fromTimestamp: change.timestamp,
-        toTimestamp: entries[index + 1]?.timestamp ?? null
-      })).reverse();
-    } catch (error) {
-      if (requestId !== historyRequestId) return;
-
-      if (error.response?.status === 401) {
-        this.logout();
+      if (!token) {
+        window.location.replace("login.html");
         return;
       }
 
-      this.historyError = error.response?.status === 403
-        ? "Du har ikke administratoradgang."
-        : "Historikken kunne ikke hentes. Prøv igen senere.";
-    } finally {
-      if (requestId === historyRequestId) {
-        this.historyLoading = false;
+      const requestId = ++historyRequestId;
+      this.historySpaceId = id;
+      this.history = [];
+      this.historyRecords = [];
+      this.historyWeek = null;
+      this.historyError = "";
+      this.historyLoading = true;
+      this.historyMode = "week";
+      this.historyDate = toDateInputValue(new Date());
+
+      try {
+        const response = await axios.get(
+          `https://localhost:7054/Parking/history?id=${encodeURIComponent(id)}`,
+          {
+            timeout: 8000,
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        if (requestId !== historyRequestId) return;
+
+        if (!Array.isArray(response.data)) {
+          throw new Error("Ugyldigt svar fra API'et");
+        }
+
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        start.setDate(start.getDate() - 6);
+
+        const records = response.data
+          .filter(change =>
+            change &&
+            change.timestamp &&
+            !Number.isNaN(new Date(change.timestamp).getTime())
+          )
+          .sort((a, b) =>
+            new Date(a.timestamp) - new Date(b.timestamp)
+          );
+
+        this.historyRecords = records;
+        this.historyWeek = { start, end: now };
+
+        const statusAtPeriodStart = records
+          .filter(change => new Date(change.timestamp) <= start)
+          .slice(-1)[0];
+
+        const changesAfterStart = records.filter(change => {
+          const timestamp = new Date(change.timestamp);
+          return timestamp > start && timestamp <= now;
+        });
+
+        const entries = [
+          {
+            timestamp: start.toISOString(),
+            isOccupied: statusAtPeriodStart?.isOccupied ?? null,
+            isPeriodStart: true
+          },
+          ...changesAfterStart.map(change => ({
+            ...change,
+            isPeriodStart: false
+          }))
+        ];
+
+        // Calculate each interval before reversing the display order.
+        this.history = entries.map((change, index) => ({
+          ...change,
+          fromTimestamp: change.timestamp,
+          toTimestamp: entries[index + 1]?.timestamp ?? null
+        })).reverse();
+      } catch (error) {
+        if (requestId !== historyRequestId) return;
+
+        if (error.response?.status === 401) {
+          this.logout();
+          return;
+        }
+
+        this.historyError = error.response?.status === 403
+          ? "Du har ikke administratoradgang."
+          : "Historikken kunne ikke hentes. Prøv igen senere.";
+      } finally {
+        if (requestId === historyRequestId) {
+          this.historyLoading = false;
+        }
       }
-    }
 
-  },
-
+    },
+    closeHistory() {
+      historyRequestId++;
+      this.historySpaceId = null;
+    },
     statusText(isOccupied) {
       if (isOccupied === true) return "Optaget";
       if (isOccupied === false) return "Ledig";
@@ -291,47 +294,48 @@ Vue.createApp({
       return "space-unknown";
     },
     sensorStatus(lastSensorLog) {
-    if (!lastSensorLog) {
+      if (!lastSensorLog) {
         return "Ukendt";
-    }
+      }
 
-    const utcLog = /Z$|[+-]\d{2}:\d{2}$/.test(lastSensorLog)
+      const utcLog = /Z$|[+-]\d{2}:\d{2}$/.test(lastSensorLog)
         ? lastSensorLog
         : lastSensorLog + "Z";
 
-    const lastLog = new Date(utcLog).getTime();
+      const lastLog = new Date(utcLog).getTime();
 
-    if (Number.isNaN(lastLog)) {
+      if (Number.isNaN(lastLog)) {
         return "Ukendt";
-    }
+      }
 
-    const secondsSinceLastLog =
+      const secondsSinceLastLog =
         (this.now - lastLog) / 1000;
 
-    if (secondsSinceLastLog >= 60) {
+      if (secondsSinceLastLog >= 60) {
         return "Offline";
-    }
+      }
 
-    return "Online";
-},
+      return "Online";
+    },
 
-sensorStatusClass(lastSensorLog) {
-    const status = this.sensorStatus(lastSensorLog);
+    sensorStatusClass(lastSensorLog) {
+      const status = this.sensorStatus(lastSensorLog);
 
-    if (status === "Online") return "space-available";
-    if (status === "Offline") return "space-occupied";
+      if (status === "Online") return "space-available";
+      if (status === "Offline") return "space-occupied";
 
-    return "space-unknown";
-},
-checkSensorStatusChanges() {
-    for   (const space of this.spaces) {
-      const currentStatus = this.sensorStatus(space.lastSensorLog);
-      const previousStatus = this.previousSensorStatuses[space.id];
-      if (previousStatus === "Online" && currentStatus === "Offline") { this.notification = `Parkeringsplads ${space.id}: Sensor offline`; this.notificationUntil = Date.now() + 8000;
-    }
-    this.previousSensorStatuses[space.id] = currentStatus;
-  }
-},
+      return "space-unknown";
+    },
+    checkSensorStatusChanges() {
+      for (const space of this.spaces) {
+        const currentStatus = this.sensorStatus(space.lastSensorLog);
+        const previousStatus = this.previousSensorStatuses[space.id];
+        if (previousStatus === "Online" && currentStatus === "Offline") {
+          this.notification = `Parkeringsplads ${space.id}: Sensor offline`; this.notificationUntil = Date.now() + 8000;
+        }
+        this.previousSensorStatuses[space.id] = currentStatus;
+      }
+    },
 
 
     formatTimestamp(value) {
@@ -370,8 +374,10 @@ checkSensorStatusChanges() {
   mounted() {
     this.fetchSpaces();
     this.pollTimer = setInterval(() => { this.fetchSpaces(); }, 5000);
-    this.clockTimer = setInterval(() => { this.now = Date.now(); this.checkSensorAlerts(); }, 1000); },
-    beforeUnmount() { clearInterval(this.pollTimer); clearInterval(this.clockTimer);
+    this.clockTimer = setInterval(() => { this.now = Date.now(); this.checkSensorAlerts(); }, 1000);
+  },
+  beforeUnmount() {
+    clearInterval(this.pollTimer); clearInterval(this.clockTimer);
 
   }
 }).mount("#admin-app");
