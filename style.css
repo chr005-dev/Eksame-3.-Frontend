@@ -1,130 +1,170 @@
 /* ===== CSS-variabler ====================================================
-   Samler farver, afstande og andre gentagne værdier ét sted, så det
-   visuelle udtryk er let at justere og forblive konsistent på tværs
-   af alle sider. */
+   Samler farver, afstande og visuelle værdier ét sted, så alle fire sider
+   bliver konsekvente og lette at justere uden at ændre funktionalitet. */
 :root {
-  /* Farvepalette */
-  --color-bg: #cbd5db;
-  --color-surface: #f8fafb;
-  --color-text: #202a32;
-  --color-text-muted: #5b6672;
-  --color-border: #b7c2c9;
-  --color-asphalt: #3a3d40;
-  --color-asphalt-edge: #5a5e62;
-  --color-road-marking: rgba(255, 255, 255, 0.62);
+  --color-bg: #25282D;
+  --color-surface: #30343B;
+  --color-surface-alt: #373B42;
+  --color-panel: #2B2F35;
+  --color-panel-soft: #41464E;
+  --color-action: #4B515A;
+  --color-action-hover: #59616B;
+  --color-text: #E5E7EB;
+  --color-text-muted: #A8AFB7;
+  --color-text-soft: #D1D5DB;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-asphalt: #1C1F23;
+  --color-asphalt-edge: #2A2E33;
+  --color-road-marking: rgba(255, 255, 255, 0.56);
 
-  --color-brand: #1b5e3a;
   --color-brand-dark: #123f27;
 
-  /* Statusfarver - bruges både på parkeringskortet og i administration,
-     så Ledig/Optaget/Ukendt altid ser ens ud uanset hvor de vises. */
-  --color-available-bg: #dcf2e3;
-  --color-available-text: #1b6a3f;
-  --color-occupied-bg: #fadede;
-  --color-occupied-text: #9a2f26;
-  --color-unknown-bg: #e4e6ea;
-  --color-unknown-text: #4b5563;
+  --color-available-bg: rgba(34, 197, 94, 0.18);
+  --color-available-text: #9AE6B4;
+  --color-occupied-bg: rgba(239, 68, 68, 0.18);
+  --color-occupied-text: #FCA5A5;
+  --color-unknown-bg: rgba(148, 163, 184, 0.18);
+  --color-unknown-text: #E2E8F0;
 
-  /* Afstande */
-  --space-xs: 6px;
-  --space-sm: 12px;
-  --space-md: 20px;
+  --space-xs: 8px;
+  --space-sm: 14px;
+  --space-md: 22px;
   --space-lg: 32px;
+  --space-xl: 44px;
 
-  /* Diverse */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --shadow-card: 0 1px 3px rgba(16, 24, 32, 0.08);
-  --shadow-map: 0 10px 24px rgba(16, 24, 32, 0.18);
-  --font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.16);
+  --shadow-map: 0 10px 24px rgba(0, 0, 0, 0.2);
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --motion-slow: 420ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-family);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 [v-cloak] { display: none; }
 
+/* Fælles, rolig fremkomst uden at påvirke efterfølgende dataopdateringer. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+img, svg { max-width: 100%; display: block; }
+
+a, button, input { font: inherit; }
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
 /* ===== Navigation ========================================================
-   Mørk, gennemgående bjælke med SmartParking-branding til venstre og
-   handlinger/links til højre, så alle sider fremstår som samme system. */
+   Beholder den mørkegrønne topbjælke og opgraderer den med moderne spacing,
+   typografi og mere tydelig hierarki uden at ændre funktionalitet. */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
+  padding: 14px 24px;
   background: var(--color-brand-dark);
-  box-shadow: var(--shadow-card);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
 
 .nav-brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  color: white;
+  gap: 10px;
+  color: #F8FAFC;
   font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: 0.3px;
+  font-size: 1.15rem;
+  letter-spacing: 0.2px;
   text-decoration: none;
 }
 
 .brand-icon {
   display: grid;
-  width: 26px;
-  height: 26px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
-  color: white;
-  font-size: 0.95rem;
+  color: #F8FAFC;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-md);
+  gap: 14px;
 }
 
-.navbar a {
-  color: white;
+.navbar a,
+.navbar button {
+  color: #F8FAFC;
   text-decoration: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.navbar a:not(.nav-brand):hover,
+.navbar a:hover,
 .navbar button:hover {
-  text-decoration: underline;
+  opacity: 0.9;
 }
 
 .navbar .nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
   padding: 10px 18px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: white;
-  font: inherit;
-  cursor: pointer;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+  font-weight: 600;
 }
 
 /* ===== Sidelayout ========================================================= */
 .admin-page {
-  max-width: 1100px;
-  margin: var(--space-lg) auto;
-  padding: 0 var(--space-md);
+  max-width: 1180px;
+  margin: 32px auto;
+  padding: 0 20px;
 }
 
 .admin-page > h1 {
+  margin: 0 0 20px;
   text-align: center;
+  font-size: clamp(2rem, 2vw + 0.8rem, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 .admin-content {
@@ -135,12 +175,26 @@ body {
 .admin-panel {
   width: 100%;
   max-width: 1000px;
+  margin-bottom: 28px;
+  padding: 18px 18px 8px;
+  background: rgba(48, 52, 59, 0.92);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  animation: reveal-up var(--motion-slow) var(--ease-standard) both;
 }
 
 .admin-panel h2 {
+  margin: 0 0 18px;
+  font-size: 1.35rem;
+  text-align: left;
+  color: var(--color-text);
+}
+
+.admin-panel p[role="status"],
+.admin-panel p[role="alert"] {
   margin: 0 0 16px;
-  font-size: 1.4rem;
-  text-align: center;
+  color: var(--color-text-muted);
 }
 
 .admin-list {
@@ -149,9 +203,9 @@ body {
   list-style: none;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: rgba(43, 47, 53, 0.9);
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
 }
 
 .admin-list li {
@@ -159,86 +213,152 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 8px 12px;
-  border-bottom: 1px solid #eee;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.admin-list li:last-child {
-  border-bottom: 0;
-}
+.admin-list li:last-child { border-bottom: 0; }
 
-.admin-list span {
-  color: var(--color-text-muted);
+.admin-list span,
+.admin-list strong {
+  color: var(--color-text-soft);
 }
 
 /* ===== Login og nummerpladeopslag ========================================
-   Begge sider samler deres indhold i et centreret "kort" (login-card /
-   plate-card), så de fremstår roligt og genkendeligt på tværs af sitet. */
+   Begge sider får et moderne kort med fokus på læsbarhed, kontrast og
+   rolige, professionelle overflader uden at bruge grøn som dominerende farve. */
 .plate-page,
 .login-page {
-  max-width: 480px;
+  max-width: 520px;
+  margin: 32px auto;
+  padding: 0 20px;
 }
 
-.plate-page { max-width: 620px; }
+.plate-page { max-width: 640px; }
 
 .login-card,
 .plate-card {
-  padding: var(--space-md);
+  padding: clamp(1.4rem, 2vw, 2rem);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  background: rgba(48, 52, 59, 0.96);
   box-shadow: var(--shadow-card);
+  animation: reveal-up var(--motion-slow) var(--ease-standard) both;
 }
 
 .login-card h1,
 .plate-card h1 {
-  margin-top: 0;
+  margin: 0 0 18px;
+  font-size: clamp(1.8rem, 2vw, 2.3rem);
+  letter-spacing: -0.04em;
+}
+
+.login-card form,
+.plate-card form {
+  display: grid;
+  gap: 14px;
 }
 
 .login-field {
   display: block;
-  margin-bottom: var(--space-sm);
 }
 
 .login-field input,
 .plate-back,
 .plate-search-row input,
 .plate-search-row button,
-.login-card button {
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
+.login-card button,
+.history-mode-toggle button,
+.history-date-options button,
+.admin-panel button {
   border-radius: var(--radius-sm);
   font: inherit;
 }
 
-.login-field input {
+.login-field input,
+.plate-search-row input {
   width: 100%;
-  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  background: rgba(17, 19, 22, 0.2);
+  color: var(--color-text);
+  transition: border-color var(--motion-base) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard), background-color var(--motion-base) var(--ease-standard);
 }
 
-.login-card button {
-  background: var(--color-brand);
-  color: white;
-  cursor: pointer;
+.login-field input:focus,
+.plate-search-row input:focus {
+  border-color: rgba(229, 231, 235, 0.46);
+  outline: none;
+  background: rgba(17, 19, 22, 0.34);
+  box-shadow: 0 0 0 3px rgba(229, 231, 235, 0.1);
+}
+
+.login-field input::placeholder,
+.plate-search-row input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.login-card button,
+.plate-search-row button,
+.admin-panel button {
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--color-action);
+  color: #F8FAFC;
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  transition: background-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+
+.login-card button:hover,
+.plate-search-row button:hover,
+.admin-panel button:hover {
+  background: var(--color-action-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.login-card button:active,
+.plate-search-row button:active,
+.admin-panel button:active {
+  transform: translateY(0);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.16);
+}
+
+.login-card button:disabled,
+.plate-search-row button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .plate-back {
-  display: inline-block;
-  margin-bottom: 16px;
-  background: var(--color-surface);
-  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--color-text-soft);
   text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+
+.plate-back:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateX(2px);
 }
 
 .plate-card label {
   display: block;
   margin-bottom: 8px;
+  color: var(--color-text-soft);
 }
 
 .plate-search-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .plate-search-row input {
@@ -246,43 +366,59 @@ body {
   min-width: 0;
 }
 
-.plate-search-row button {
-  background: var(--color-brand);
-  color: white;
-  cursor: pointer;
-}
-
-.plate-search-row button:disabled {
-  opacity: 0.6;
-}
-
 .plate-card h2 {
-  font-size: 1.125rem;
+  margin: 22px 0 12px;
+  font-size: 1.18rem;
 }
 
 .plate-card dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px 14px;
   margin: 0;
 }
 
-.plate-card dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.plate-card dt {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.plate-card dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+#search-status {
+  margin: 14px 0 0;
+  color: var(--color-text-muted);
+}
 
 main {
   max-width: 1320px;
-  margin: var(--space-lg) auto;
-  padding: 0 var(--space-md);
+  margin: 32px auto;
+  padding: 0 20px;
 }
 
-h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2rem, 2vw + 0.5rem, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
 
 .overview-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
+  gap: 18px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-md);
+  background: rgba(48, 52, 59, 0.72);
+  animation: reveal-up var(--motion-slow) var(--ease-standard) both;
 }
 
 .page-intro {
@@ -291,31 +427,30 @@ h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
 }
 
 /* ===== Statusforklaring ===================================================
-   Forklaringen ligger ved siden af overskriften på større skærme og stables
-   under den på mindre skærme, så kortets indhold får en tydelig start. */
+   Forklaringen bliver til et kort, så status er tydelig og samtidig visuelt
+   rolig i samme stil som resten af designet. */
 .status-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-md);
-  padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  gap: 14px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(43, 47, 53, 0.72);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  font-size: 0.9375rem;
-  color: var(--color-text-muted);
+  gap: 8px;
+  font-size: 0.93rem;
+  color: var(--color-text-soft);
 }
 
 .legend-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: var(--radius-sm);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 
@@ -323,46 +458,54 @@ h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
 .legend-swatch.space-occupied { background: var(--color-occupied-text); }
 .legend-swatch.space-unknown { background: var(--color-unknown-text); }
 
-.map-scroll { overflow-x: auto; border-radius: var(--radius-md); }
-.map-scroll:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 4px; }
+.map-scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-map);
+  animation: reveal-up var(--motion-slow) var(--ease-standard) 80ms both;
+}
+
+.map-scroll:focus-visible { outline: 3px solid rgba(229, 231, 235, 0.72); outline-offset: 4px; }
 
 /* ===== Parkeringskort =====================================================
-   Asfalt-fladen holdes rolig, mens enkelte brede og stiplede markeringer
-   antyder kørebaner. Selve pladsernes antal, numre og placering (via
-   .row-* klasserne) er uberørt - kun farver og visuelle detaljer ændres. */
+   Kortet får en professionel, mørk indholdsflade med diskrete skilte og mere
+   repræsentative pladser, så det ligner et moderne overvågningsværktøj. */
 .parking-lot {
   position: relative;
   min-width: 1040px;
   height: 560px;
   overflow: hidden;
   background: var(--color-asphalt);
-  border: 10px solid var(--color-asphalt-edge);
+  border: 6px solid var(--color-asphalt-edge);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-map);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
 }
 
-/* Markeringerne ligger i de frie kørebaner mellem rækkerne og krydser
-   derfor ikke selve parkeringspladserne. */
+/* Otte hele felter giver samme rytme og lige endemargener ved alle bredder. */
 .parking-lot::before,
 .parking-lot::after {
   position: absolute;
   left: 16px;
   right: 160px;
-  height: 2px;
-  background: repeating-linear-gradient(
+  height: 3px;
+  background-image: linear-gradient(
     to right,
-    var(--color-road-marking) 0 28px,
-    transparent 28px 52px
+    transparent 0 16%,
+    var(--color-road-marking) 16% 84%,
+    transparent 84% 100%
   );
-  opacity: 0.34;
+  background-position: left center;
+  background-repeat: repeat-x;
+  background-size: 12.5% 3px;
+  opacity: 0.42;
   content: "";
   pointer-events: none;
 }
 
-.parking-lot::before { top: 148px; }
-.parking-lot::after { top: 418px; }
+.parking-lot::before { top: 153px; }
+.parking-lot::after { top: 419px; }
 
-.parking-row { position: absolute; display: grid; gap: 5px; }
+.parking-row { position: absolute; display: grid; gap: 6px; }
 
 .row-top, .row-middle-top, .row-middle-bottom {
   left: 16px;
@@ -392,61 +535,105 @@ h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
 .row-bottom-right { right: 16px; width: 34%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 .parking-space {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border: 2px solid rgba(255, 255, 255, 0.72);
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1px rgba(32, 42, 50, 0.12);
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.18);
+  transition: background-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard), transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard), border-color var(--motion-base) var(--ease-standard);
 }
 
 .parking-space:hover {
-  box-shadow: inset 0 0 0 1px rgba(32, 42, 50, 0.12), 0 0 0 2px rgba(255, 255, 255, 0.38);
   transform: translateY(-1px);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.18), 0 6px 14px rgba(0, 0, 0, 0.12);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
-.space-number { font-size: 22px; font-weight: 700; }
-.space-status { font-size: 14px; }
-.space-available { background: var(--color-available-bg); color: var(--color-available-text); }
-.space-occupied { background: var(--color-occupied-bg); color: var(--color-occupied-text); }
-.space-unknown { background: var(--color-unknown-bg); color: var(--color-unknown-text); }
-.row-right .parking-space { flex-direction: row; }
-.row-right .space-number { font-size: 18px; }
+.space-number {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.space-status {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.space-available {
+  background: rgba(34, 197, 94, 0.2);
+  color: var(--color-available-text);
+  border-color: rgba(154, 230, 180, 0.48);
+}
+
+.space-occupied {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--color-occupied-text);
+  border-color: rgba(252, 165, 165, 0.48);
+}
+
+.space-unknown {
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--color-unknown-text);
+  border-color: rgba(226, 232, 240, 0.38);
+}
+
+.row-right .parking-space {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+
+.row-right .space-number { font-size: 1.05rem; }
+.row-right .space-status { font-size: 0.68rem; }
 
 .entrance {
   position: absolute;
   bottom: -10px;
   left: 46%;
   width: 18%;
-  height: 85px;
+  height: 82px;
   display: grid;
-  place-items: center;
-  padding-top: 20px;
-  border-inline: 3px solid var(--color-road-marking);
-  background: linear-gradient(
-    90deg,
-    transparent 0 14%,
-    var(--color-road-marking) 14% 15%,
-    transparent 15% 85%,
-    var(--color-road-marking) 85% 86%,
-    transparent 86%
-  );
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  place-items: end center;
+  padding-bottom: 14px;
+  border-inline: 3px solid rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 
 .entrance::before {
   position: absolute;
-  top: 5px;
-  content: "↑   ↓";
-  color: var(--color-road-marking);
-  font-size: 18px;
-  letter-spacing: 8px;
+  top: 2px;
+  left: 50%;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  white-space: pre;
+  content: "↑     ↓";
+  transform: translateX(-50%);
+}
+
+/* Midterlinjen stopper mellem pilene og teksten, så intet overlapper. */
+.entrance::after {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  height: 12px;
+  border-left: 2px dashed rgba(255, 255, 255, 0.36);
+  content: "";
+  pointer-events: none;
 }
 
 .admin-table-wrap {
@@ -454,24 +641,38 @@ h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
   overflow-x: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: rgba(43, 47, 53, 0.94);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
 }
 
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: center;
-  font-size: 1.1rem;
+  text-align: left;
+  font-size: 0.98rem;
 }
 
 .admin-table th,
 .admin-table td {
-  padding: 16px;
-  border-bottom: 1px solid #eee;
+  padding: 16px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: middle;
 }
 
 .admin-table th {
-  background: #f7f7f7;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--color-text-soft);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-table tbody tr {
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .admin-table tbody tr:last-child td {
@@ -479,65 +680,109 @@ h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
 }
 
 .admin-status {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard);
 }
 
 .history-mode-toggle {
   display: flex;
-  margin: 12px 16px;
+  margin: 18px 16px 12px;
   overflow: hidden;
-  border: 1px solid #aaa;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: #e5e5e5;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .history-mode-toggle button {
   flex: 1;
-  padding: 10px;
-  border: 0;
+  padding: 10px 12px;
   background: transparent;
-  font: inherit;
-  cursor: pointer;
+  color: var(--color-text-soft);
+  font-weight: 600;
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
 
 .history-mode-toggle button[aria-pressed="true"] {
-  border-radius: 999px;
-  background: var(--color-brand-dark);
-  color: white;
+  background: var(--color-action);
+  color: #F8FAFC;
 }
 
 .history-date-options {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
-  padding: 12px 16px;
+  padding: 8px 16px 18px;
 }
 
 .history-date-options button {
-  padding: 8px 4px;
-  border: 1px solid #bbb;
-  border-radius: 8px;
-  background: #eee;
-  font: inherit;
-  cursor: pointer;
+  padding: 9px 6px;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-soft);
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
 
 .history-date-options button[aria-pressed="true"] {
-  border-color: var(--color-brand-dark);
-  background: var(--color-brand-dark);
-  color: white;
+  border-color: rgba(255, 255, 255, 0.28);
+  background: var(--color-action);
+  color: #F8FAFC;
 }
-/* ===== Responsivt design ==================================================
-   På små skærme stables navigationen, og tekst/afstande strammes op.
-   Parkeringskortet behold sin faste bredde og kan scrolles vandret
-   via .map-scroll, så pladsernes layout ikke forvrænges på mobil. */
+
+.sensor-toast {
+  position: fixed;
+  top: 84px;
+  right: 20px;
+  max-width: min(360px, calc(100vw - 32px));
+  background: rgba(80, 22, 22, 0.9);
+  color: #FDE2E2;
+  border-left: 4px solid #F87171;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.26);
+  z-index: 9999;
+  animation: toastIn var(--motion-base) var(--ease-standard) both;
+}
+
+.sensor-toast strong {
+  color: #FFF;
+}
+
+.sensor-toast p,
+.sensor-toast small {
+  margin: 8px 0 0;
+  color: rgba(254, 242, 242, 0.9);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===== Responsivt design ================================================== */
 @media (max-width: 720px) {
   .navbar {
     justify-content: center;
     text-align: center;
+  }
+
+  .nav-links {
+    justify-content: center;
   }
 
   main {
@@ -549,47 +794,42 @@ h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
     align-items: stretch;
     flex-direction: column;
     gap: var(--space-sm);
+    padding: 16px;
   }
 
   .status-legend {
     width: 100%;
     justify-content: center;
+    border-radius: 18px;
   }
 
-  h1 { font-size: 1.4rem; }
+  h1 { font-size: 1.7rem; }
 
-  .admin-table { font-size: 0.9rem; }
-  .admin-table th, .admin-table td { padding: 10px; }
+  .admin-table {
+    font-size: 0.9rem;
+  }
 
-  .history-date-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin-table th,
+  .admin-table td {
+    padding: 12px 10px;
+  }
+
+  .history-date-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .plate-card dl {
+    grid-template-columns: 1fr;
+  }
 }
 
-.sensor-toast {
-    position: fixed;
-    top: 80px;
-    right: 20px;
-    background-color: #fee2e2;
-    color: #991b1b;
-    border-left: 5px solid #dc2626;
-    padding: 16px 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    z-index: 9999;
-    animation: toastIn 0.3s ease-out;
-}
-
-.sensor-toast p {
-    margin: 8px 0;
-}
-
-@keyframes toastIn {
-    from {
-        opacity: 0;
-        transform: translateX(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
