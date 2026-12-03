@@ -12,12 +12,12 @@
 <body>
   <main id="app">
     <h1>Login</h1>
-    <div v-if="!loggedIn">
+    <form v-if="!loggedIn" @submit.prevent="login">
             <input v-model="auth.username" placeholder="Username" type="text" id="Username">
             <input v-model="auth.password" placeholder="Password" type="password" id="Password">
-            <button @click="login" id="loginButton">Login</button>
+            <button type="submit" id="loginButton">Login</button>
             <p v-if="authMessage">{{ authMessage }}</p>
-        </div>
+        </form>
         <div v-else>
             <p id="loginMessage">
                 Logged in as {{ auth.username }}, role: {{ role }}
