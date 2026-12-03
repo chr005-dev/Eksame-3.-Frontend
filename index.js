@@ -90,7 +90,11 @@ if (!window.Vue || !window.axios) {
             sessionStorage.setItem("adminToken", response.data.token);
             window.location.href = "admin.html";
           }).catch(ex => {
-            this.authMessage = "Authentication failed - " + ex.message;
+              if (ex.response?.status === 401) {
+                  this.authMessage = "Forkert brugernavn eller adgangskode";
+              } else {
+                  this.authMessage = "Der opstod en teknisk fejl. Prøv igen senere.";
+              }
           });
         },
     },
