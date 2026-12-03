@@ -10,24 +10,37 @@
   <script src="index.js" defer></script>
 </head>
 <body>
-  <main id="app">
-    <h1>Login</h1>
-    <div v-if="!loggedIn">
-            <input v-model="auth.username" placeholder="Username" type="text" id="Username">
-            <input v-model="auth.password" placeholder="Password" type="password" id="Password">
-            <button @click="login" id="loginButton">Login</button>
-            <p v-if="authMessage">{{ authMessage }}</p>
+  <nav class="navbar" aria-label="Hovedmenu">
+    <a class="nav-brand" href="index.html">
+      <span class="brand-icon" aria-hidden="true">P</span>
+      <span>SmartParking</span>
+    </a>
+  </nav>
+  <main id="app" class="login-page">
+    <div class="login-card">
+      <h1>Login</h1>
+      <div v-if="!loggedIn">
+        <div class="login-field">
+          <input v-model="auth.username" placeholder="Username" type="text" id="Username">
         </div>
-        <div v-else>
-            <p id="loginMessage">
-                Logged in as {{ auth.username }}, role: {{ role }}
-                <button @click="logout">Logout</button>
-            </p>
+        <div class="login-field">
+          <input v-model="auth.password" placeholder="Password" type="password" id="Password">
         </div>
+        <button @click="login" id="loginButton">Login</button>
+        <p v-if="authMessage">{{ authMessage }}</p>
+      </div>
+      <div v-else>
+        <p id="loginMessage">
+          Logged in as {{ auth.username }}, role: {{ role }}
+          <button @click="logout">Logout</button>
+        </p>
+      </div>
 
-        <div v-if="role=='Admin'">
-            <p>Hey hey</p>
-        </div>
+      <div v-if="role=='Admin'">
+        <p>Hey hey</p>
+      </div>
+    </div>
   </main>
 </body>
+
 </html>

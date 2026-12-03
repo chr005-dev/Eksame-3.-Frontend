@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parkering</title>
+  <title>Parkeringsoversigt</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js" defer></script>
@@ -11,10 +11,26 @@
 </head>
 <body>
   <nav class="navbar" aria-label="Hovedmenu">
-    <a class="nav-button" href="login.html">Log ind</a>
+    <a class="nav-brand" href="index.html">
+      <span class="brand-icon" aria-hidden="true">P</span>
+      <span>SmartParking</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-button" href="login.html">Log ind</a>
+    </div>
   </nav>
   <main id="app" v-cloak>
-    <h1>Parkering</h1>
+    <header class="overview-header">
+      <div>
+        <h1>Parkeringsoversigt</h1>
+        <p class="page-intro">Se den aktuelle status for alle parkeringspladser.</p>
+      </div>
+      <div class="status-legend" aria-label="Forklaring af statusfarver">
+        <span class="legend-item"><span class="legend-swatch space-available"></span>Ledig</span>
+        <span class="legend-item"><span class="legend-swatch space-occupied"></span>Optaget</span>
+        <span class="legend-item"><span class="legend-swatch space-unknown"></span>Ukendt</span>
+      </div>
+    </header>
     <div class="map-scroll" tabindex="0" role="region" aria-label="Parkeringsområde">
       <div class="parking-lot">
         <div v-for="row in rows" :key="row.key" class="parking-row" :class="row.key" :aria-label="row.label" role="group">

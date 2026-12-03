@@ -24,9 +24,15 @@
 <body>
   <div id="admin-app" v-cloak>
     <nav class="navbar" aria-label="Administrationsmenu">
-      <a href="index.html">Forside</a>
-      <a href="nummerplade.html">Nummerpladeopslag</a>
-      <button class="nav-button" @click="logout">Log ud</button>
+      <a class="nav-brand" href="admin.html">
+        <span class="brand-icon" aria-hidden="true">P</span>
+        <span>SmartParking</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Forside</a>
+        <a href="nummerplade.html">Nummerpladeopslag</a>
+        <button class="nav-button" @click="logout">Log ud</button>
+      </div>
     </nav>
 
     <main class="admin-page">

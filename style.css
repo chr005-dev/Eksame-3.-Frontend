@@ -1,21 +1,99 @@
+/* ===== CSS-variabler ====================================================
+   Samler farver, afstande og andre gentagne værdier ét sted, så det
+   visuelle udtryk er let at justere og forblive konsistent på tværs
+   af alle sider. */
+:root {
+  /* Farvepalette */
+  --color-bg: #cbd5db;
+  --color-surface: #f8fafb;
+  --color-text: #202a32;
+  --color-text-muted: #5b6672;
+  --color-border: #b7c2c9;
+  --color-asphalt: #3a3d40;
+  --color-asphalt-edge: #5a5e62;
+  --color-road-marking: rgba(255, 255, 255, 0.62);
+
+  --color-brand: #1b5e3a;
+  --color-brand-dark: #123f27;
+
+  /* Statusfarver - bruges både på parkeringskortet og i administration,
+     så Ledig/Optaget/Ukendt altid ser ens ud uanset hvor de vises. */
+  --color-available-bg: #dcf2e3;
+  --color-available-text: #1b6a3f;
+  --color-occupied-bg: #fadede;
+  --color-occupied-text: #9a2f26;
+  --color-unknown-bg: #e4e6ea;
+  --color-unknown-text: #4b5563;
+
+  /* Afstande */
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: 32px;
+
+  /* Diverse */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-card: 0 1px 3px rgba(16, 24, 32, 0.08);
+  --shadow-map: 0 10px 24px rgba(16, 24, 32, 0.18);
+  --font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #f4f4f4;
-  color: #222;
-  font-family: Arial, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  line-height: 1.5;
 }
 
 [v-cloak] { display: none; }
+
+/* ===== Navigation ========================================================
+   Mørk, gennemgående bjælke med SmartParking-branding til venstre og
+   handlinger/links til højre, så alle sider fremstår som samme system. */
 .navbar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
-  padding: 16px 24px;
-  background: #222;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-brand-dark);
+  box-shadow: var(--shadow-card);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: white;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+}
+
+.brand-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
 }
 
 .navbar a {
@@ -23,25 +101,26 @@ body {
   text-decoration: none;
 }
 
+.navbar a:not(.nav-brand):hover,
+.navbar button:hover {
+  text-decoration: underline;
+}
+
 .navbar .nav-button {
   padding: 10px 18px;
   border: 0;
-  border-radius: 4px;
-  background: #176b3a;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
   color: white;
   font: inherit;
   cursor: pointer;
 }
 
-.navbar a:hover,
-.navbar button:hover {
-  text-decoration: underline;
-}
-
+/* ===== Sidelayout ========================================================= */
 .admin-page {
   max-width: 1100px;
-  margin: 40px auto;
-  padding: 0 20px;
+  margin: var(--space-lg) auto;
+  padding: 0 var(--space-md);
 }
 
 .admin-page > h1 {
@@ -68,9 +147,9 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   overflow: hidden;
   font-size: 0.9375rem;
 }
@@ -89,35 +168,66 @@ body {
 }
 
 .admin-list span {
-  color: #555;
+  color: var(--color-text-muted);
 }
 
-.plate-page {
-  max-width: 620px;
+/* ===== Login og nummerpladeopslag ========================================
+   Begge sider samler deres indhold i et centreret "kort" (login-card /
+   plate-card), så de fremstår roligt og genkendeligt på tværs af sitet. */
+.plate-page,
+.login-page {
+  max-width: 480px;
 }
 
+.plate-page { max-width: 620px; }
+
+.login-card,
+.plate-card {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.login-card h1,
+.plate-card h1 {
+  margin-top: 0;
+}
+
+.login-field {
+  display: block;
+  margin-bottom: var(--space-sm);
+}
+
+.login-field input,
 .plate-back,
 .plate-search-row input,
-.plate-search-row button {
+.plate-search-row button,
+.login-card button {
   padding: 10px 14px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   font: inherit;
+}
+
+.login-field input {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.login-card button {
+  background: var(--color-brand);
+  color: white;
+  cursor: pointer;
 }
 
 .plate-back {
   display: inline-block;
   margin-bottom: 16px;
-  background: white;
-  color: #333;
+  background: var(--color-surface);
+  color: var(--color-text);
   text-decoration: none;
-}
-
-.plate-card {
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: white;
 }
 
 .plate-card label {
@@ -137,7 +247,7 @@ body {
 }
 
 .plate-search-row button {
-  background: #176b3a;
+  background: var(--color-brand);
   color: white;
   cursor: pointer;
 }
@@ -161,22 +271,96 @@ body {
 
 main {
   max-width: 1320px;
-  margin: 40px auto;
-  padding: 0 20px;
+  margin: var(--space-lg) auto;
+  padding: 0 var(--space-md);
 }
 
-h1 { margin: 0 0 24px; font-size: 28px; }
-.map-scroll { overflow-x: auto; border-radius: 8px; }
-.map-scroll:focus-visible { outline: 3px solid #555; outline-offset: 4px; }
+h1 { margin: 0 0 var(--space-xs); font-size: 1.75rem; font-weight: 700; }
 
+.overview-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.page-intro {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ===== Statusforklaring ===================================================
+   Forklaringen ligger ved siden af overskriften på større skærme og stables
+   under den på mindre skærme, så kortets indhold får en tydelig start. */
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.legend-swatch.space-available { background: var(--color-available-text); }
+.legend-swatch.space-occupied { background: var(--color-occupied-text); }
+.legend-swatch.space-unknown { background: var(--color-unknown-text); }
+
+.map-scroll { overflow-x: auto; border-radius: var(--radius-md); }
+.map-scroll:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 4px; }
+
+/* ===== Parkeringskort =====================================================
+   Asfalt-fladen holdes rolig, mens enkelte brede og stiplede markeringer
+   antyder kørebaner. Selve pladsernes antal, numre og placering (via
+   .row-* klasserne) er uberørt - kun farver og visuelle detaljer ændres. */
 .parking-lot {
   position: relative;
   min-width: 1040px;
   height: 560px;
-  background: #383838;
-  border: 10px solid #666;
-  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-asphalt);
+  border: 10px solid var(--color-asphalt-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-map);
 }
+
+/* Markeringerne ligger i de frie kørebaner mellem rækkerne og krydser
+   derfor ikke selve parkeringspladserne. */
+.parking-lot::before,
+.parking-lot::after {
+  position: absolute;
+  left: 16px;
+  right: 160px;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--color-road-marking) 0 28px,
+    transparent 28px 52px
+  );
+  opacity: 0.34;
+  content: "";
+  pointer-events: none;
+}
+
+.parking-lot::before { top: 148px; }
+.parking-lot::after { top: 418px; }
 
 .parking-row { position: absolute; display: grid; gap: 5px; }
 
@@ -213,15 +397,22 @@ h1 { margin: 0 0 24px; font-size: 28px; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 2px solid #eee;
-  border-radius: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px rgba(32, 42, 50, 0.12);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
-.space-number { font-size: 22px; font-weight: bold; }
+.parking-space:hover {
+  box-shadow: inset 0 0 0 1px rgba(32, 42, 50, 0.12), 0 0 0 2px rgba(255, 255, 255, 0.38);
+  transform: translateY(-1px);
+}
+
+.space-number { font-size: 22px; font-weight: 700; }
 .space-status { font-size: 14px; }
-.space-available { background: #9ed6aa; color: #173d20; }
-.space-occupied { background: #e7a29e; color: #5c1e1a; }
-.space-unknown { background: #ccc; color: #333; }
+.space-available { background: var(--color-available-bg); color: var(--color-available-text); }
+.space-occupied { background: var(--color-occupied-bg); color: var(--color-occupied-text); }
+.space-unknown { background: var(--color-unknown-bg); color: var(--color-unknown-text); }
 .row-right .parking-space { flex-direction: row; }
 .row-right .space-number { font-size: 18px; }
 
@@ -233,18 +424,37 @@ h1 { margin: 0 0 24px; font-size: 28px; }
   height: 85px;
   display: grid;
   place-items: center;
-  border-inline: 2px dashed #ddd;
-  background: #383838;
+  padding-top: 20px;
+  border-inline: 3px solid var(--color-road-marking);
+  background: linear-gradient(
+    90deg,
+    transparent 0 14%,
+    var(--color-road-marking) 14% 15%,
+    transparent 15% 85%,
+    var(--color-road-marking) 85% 86%,
+    transparent 86%
+  );
   color: #fff;
   font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.entrance::before {
+  position: absolute;
+  top: 5px;
+  content: "↑   ↓";
+  color: var(--color-road-marking);
+  font-size: 18px;
+  letter-spacing: 8px;
 }
 
 .admin-table-wrap {
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
 .admin-table {
@@ -271,7 +481,7 @@ h1 { margin: 0 0 24px; font-size: 28px; }
 .admin-status {
   display: inline-block;
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
 }
 
@@ -295,7 +505,7 @@ h1 { margin: 0 0 24px; font-size: 28px; }
 
 .history-mode-toggle button[aria-pressed="true"] {
   border-radius: 999px;
-  background: #222;
+  background: var(--color-brand-dark);
   color: white;
 }
 
@@ -316,7 +526,41 @@ h1 { margin: 0 0 24px; font-size: 28px; }
 }
 
 .history-date-options button[aria-pressed="true"] {
-  border-color: #222;
-  background: #222;
+  border-color: var(--color-brand-dark);
+  background: var(--color-brand-dark);
   color: white;
+}
+
+/* ===== Responsivt design ==================================================
+   På små skærme stables navigationen, og tekst/afstande strammes op.
+   Parkeringskortet behold sin faste bredde og kan scrolles vandret
+   via .map-scroll, så pladsernes layout ikke forvrænges på mobil. */
+@media (max-width: 720px) {
+  .navbar {
+    justify-content: center;
+    text-align: center;
+  }
+
+  main {
+    margin: var(--space-md) auto;
+    padding: 0 var(--space-sm);
+  }
+
+  .overview-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .status-legend {
+    width: 100%;
+    justify-content: center;
+  }
+
+  h1 { font-size: 1.4rem; }
+
+  .admin-table { font-size: 0.9rem; }
+  .admin-table th, .admin-table td { padding: 10px; }
+
+  .history-date-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
