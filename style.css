@@ -833,3 +833,115 @@ h1 {
     transition-duration: 1ms !important;
   }
 }
+/* Historikpanel */
+
+.admin-content {
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.admin-panel {
+    min-width: 0;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.history-header h2 {
+    margin: 0;
+}
+
+.history-header .history-close {
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+/* Scroll i historiklisten */
+
+.history-scroll {
+    max-height: 45vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Kompakte tabelrækker */
+
+.history-scroll .admin-table th,
+.history-scroll .admin-table td {
+    padding: 8px 10px;
+} 
+/* Responsivt administrationslayout */
+
+.admin-page {
+  max-width: 1500px;
+  width: 100%;
+}
+
+.admin-content {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.admin-content > .admin-panel:first-child {
+  flex: 1.2;
+  min-width: 0;
+}
+
+.history-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Parkeringsoversigten uden åben historik */
+
+.admin-content > .admin-panel:only-child {
+  flex: 0 1 100%;
+  max-width: 1000px;
+}
+
+/* Kompakt parkeringstabel */
+
+.admin-content > .admin-panel:first-child .admin-table {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.admin-content > .admin-panel:first-child .admin-table th,
+.admin-content > .admin-panel:first-child .admin-table td {
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+}
+
+.admin-content > .admin-panel:first-child .admin-table th {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.admin-content > .admin-panel:first-child .admin-status {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+}
+
+.admin-content > .admin-panel:first-child .admin-table button {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+/* Mindre skærme */
+
+@media (max-width: 1100px) {
+  .admin-content {
+    flex-direction: column;
+  }
+
+  .admin-content > .admin-panel {
+    width: 100%;
+    max-width: 100%;
+  }
+}

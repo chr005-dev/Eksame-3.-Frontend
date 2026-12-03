@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="da">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,14 +9,10 @@
 
   <link rel="stylesheet" href="style.css">
 
-  <script
-    src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js"
-    defer>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js" defer>
   </script>
 
-  <script
-    src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js"
-    defer>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js" defer>
   </script>
 
   <script src="admin.js" defer></script>
@@ -25,8 +22,8 @@
   <div id="admin-app" v-cloak>
     <div v-if="notification && now < notificationUntil" class="sensor-toast" role="alert">
       <strong>Sensoradvarsel</strong>
-       <p>{{ notification }}</p>
-        <small>Ingen registrering i mindst 60 sekunder</small>
+      <p>{{ notification }}</p>
+      <small>Ingen registrering i mindst 60 sekunder</small>
     </div>
     <nav class="navbar" aria-label="Administrationsmenu">
       <a class="nav-brand" href="admin.html">
@@ -78,11 +75,13 @@
                       {{ statusText(space.isOccupied) }}
                     </span>
                     <div v-if="sensorStatus(space.lastSensorLog) === 'Offline'"> <small>Muligvis forældet</small> </div>
-                    </td>
+                  </td>
                   <td>
-                  <span class="admin-status" :class="sensorStatusClass(space.lastSensorLog)"> {{ sensorStatus(space.lastSensorLog) }} </span>
-                  <div v-if="sensorStatus(space.lastSensorLog) === 'Offline'"> <small>Ingen registrering i mindst 60 sekunder</small>
-                   </div>
+                    <span class="admin-status" :class="sensorStatusClass(space.lastSensorLog)"> {{
+                      sensorStatus(space.lastSensorLog) }} </span>
+                    <div v-if="sensorStatus(space.lastSensorLog) === 'Offline'"> <small>Ingen registrering i mindst 60
+                        sekunder</small>
+                    </div>
                   </td>
                   <td>{{ formatTimestamp(space.lastSensorLog) }}</td>
                   <td>
@@ -94,15 +93,17 @@
           </div>
         </section>
 
-        <section
-          v-if="historySpaceId !== null"
-          class="admin-panel"
-          aria-labelledby="history-heading"
-        >
-          <h2 id="history-heading">
-            Historik for plads {{ historySpaceId }} –
-            {{ historyMode === "day" ? "valgt dato" : "seneste syv dage" }}
-          </h2>
+        <section v-if="historySpaceId !== null" class="admin-panel history-panel" aria-labelledby="history-heading">
+          <div class="history-header">
+            <h2 id="history-heading">
+              Historik for plads {{ historySpaceId }} –
+              {{ historyMode === "day" ? "valgt dato" : "seneste syv dage" }}
+            </h2>
+
+            <button type="button" class="history-close" @click="closeHistory" aria-label="Luk historik">
+              ✕
+            </button>
+          </div>
 
           <div class="admin-table-wrap">
             <div v-if="!historyLoading && !historyError && historyPeriod" role="status">
@@ -120,35 +121,17 @@
             </div>
 
             <div class="history-mode-toggle" role="group" aria-label="Vælg historikvisning">
-              <button
-                type="button"
-                :aria-pressed="historyMode === 'week'"
-                @click="historyMode = 'week'"
-              >
+              <button type="button" :aria-pressed="historyMode === 'week'" @click="historyMode = 'week'">
                 Seneste 7 dage
               </button>
-              <button
-                type="button"
-                :aria-pressed="historyMode === 'day'"
-                @click="historyMode = 'day'"
-              >
+              <button type="button" :aria-pressed="historyMode === 'day'" @click="historyMode = 'day'">
                 Vælg dato
               </button>
             </div>
 
-            <div
-              v-if="historyMode === 'day'"
-              class="history-date-options"
-              role="group"
-              aria-label="Vælg dato"
-            >
-              <button
-                v-for="date in historyDateOptions"
-                :key="date.value"
-                type="button"
-                :aria-pressed="historyDate === date.value"
-                @click="historyDate = date.value"
-              >
+            <div v-if="historyMode === 'day'" class="history-date-options" role="group" aria-label="Vælg dato">
+              <button v-for="date in historyDateOptions" :key="date.value" type="button"
+                :aria-pressed="historyDate === date.value" @click="historyDate = date.value">
                 {{ date.label }}
               </button>
             </div>
@@ -156,7 +139,7 @@
             <p v-if="historyLoading" role="status">Henter historik…</p>
             <p v-else-if="historyError" role="alert">{{ historyError }}</p>
 
-            <template v-else>
+            <div v-else class="history-scroll">
               <table v-if="historyMode === 'week'" class="admin-table">
                 <thead>
                   <tr>
@@ -166,10 +149,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr
-                    v-for="change in history"
-                    :key="change.timestamp + '-' + change.isPeriodStart"
-                  >
+                  <tr v-for="change in history" :key="change.timestamp + '-' + change.isPeriodStart">
                     <td>
                       <span class="admin-status" :class="statusClass(change.isOccupied)">
                         {{ statusText(change.isOccupied) }}
@@ -178,8 +158,8 @@
                     <td>{{ formatTimestamp(change.fromTimestamp) }}</td>
                     <td>
                       {{ change.toTimestamp
-                        ? formatTimestamp(change.toTimestamp)
-                        : "Igangværende" }}
+                      ? formatTimestamp(change.toTimestamp)
+                      : "Igangværende" }}
                     </td>
                   </tr>
                 </tbody>
@@ -197,10 +177,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr
-                    v-for="change in selectedDayHistory"
-                    :key="change.timestamp"
-                  >
+                  <tr v-for="change in selectedDayHistory" :key="change.timestamp">
                     <td>{{ formatTime(change.timestamp) }}</td>
                     <td>
                       <span class="admin-status" :class="statusClass(change.isOccupied)">
@@ -210,7 +187,7 @@
                   </tr>
                 </tbody>
               </table>
-            </template>
+            </div>
           </div>
         </section>
       </div>
@@ -219,4 +196,5 @@
 
   <noscript>Slå JavaScript til for at bruge administrationen.</noscript>
 </body>
+
 </html>
