@@ -1,5 +1,5 @@
 /* ===== CSS-variabler ====================================================
-   Samler farver, afstande og visuelle værdier ét sted, så alle fire sider
+   Samler farver, afstande og visuelle værdier ét sted, så alle sider
    bliver konsekvente og lette at justere uden at ændre funktionalitet. */
 :root {
   --color-bg: #25282D;
@@ -221,6 +221,146 @@ button {
 
 .admin-list span,
 .admin-list strong {
+  color: var(--color-text-soft);
+}
+
+/* Oprettelse af parkeringsplads */
+.parking-create-page {
+  max-width: 720px;
+}
+
+.parking-create-card {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  animation: reveal-up var(--motion-slow) var(--ease-standard) both;
+}
+
+.parking-create-card h1 {
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+}
+
+.parking-type-options {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 28px 0 24px;
+  padding: 0;
+  border: 0;
+}
+
+.parking-type-options legend {
+  margin-bottom: 6px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.parking-create-hint {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+}
+
+.parking-type-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  cursor: pointer;
+}
+
+.parking-type-option:hover,
+.parking-type-option.is-selected {
+  border-color: var(--color-text-muted);
+  background: var(--color-surface-alt);
+}
+
+.parking-type-option input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-available-text);
+}
+
+.parking-type-description {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.parking-create-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.parking-create-primary,
+.parking-create-secondary {
+  display: inline-flex;
+  justify-content: center;
+  padding: 12px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.parking-create-primary {
+  background: var(--color-action);
+}
+
+.parking-create-secondary {
+  background: transparent;
+}
+
+.parking-create-primary:hover,
+.parking-create-secondary:hover {
+  background: var(--color-action-hover);
+}
+
+.parking-create-primary:disabled,
+.parking-type-options:disabled {
+  opacity: 0.6;
+}
+
+.parking-create-primary:disabled,
+.parking-type-options:disabled .parking-type-option {
+  cursor: not-allowed;
+}
+
+.parking-create-card :focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+.parking-create-error {
+  padding: 14px 16px;
+  border: 1px solid var(--color-occupied-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-occupied-bg);
+  color: var(--color-occupied-text);
+}
+
+.parking-create-success {
+  margin-top: 24px;
+}
+
+.parking-create-success h2 {
+  margin: 0;
+  color: var(--color-available-text);
+  font-size: 1.3rem;
+}
+
+.parking-create-success p {
+  margin: 8px 0 24px;
   color: var(--color-text-soft);
 }
 
