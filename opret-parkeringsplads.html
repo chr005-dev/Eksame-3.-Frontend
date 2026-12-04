@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opret parkeringsplads | SmartParking</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.5.24/dist/vue.global.prod.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.13.2/dist/axios.min.js" defer></script>
+  <script src="opret-parkeringsplads.js" defer></script>
+</head>
+<body>
+  <nav class="navbar" aria-label="Administrationsmenu">
+    <a class="nav-brand" href="index.html">
+      <span class="brand-icon" aria-hidden="true">P</span>
+      <span>SmartParking</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Forside</a>
+      <a href="admin.html">Administration</a>
+      <a href="nummerplade.html">Nummerpladeopslag</a>
+    </div>
+  </nav>
+
+  <main id="create-parking-app" class="parking-create-page" v-cloak>
+    <a class="plate-back" href="admin.html">← Tilbage til administration</a>
+
+    <section class="parking-create-card" aria-labelledby="create-heading">
+      <h1 id="create-heading">Opret parkeringsplads</h1>
+      <p class="page-intro">Tilføj en ny plads til parkeringsområdet. Pladsnummeret tildeles automatisk.</p>
+
+      <div v-if="createdSpace" class="parking-create-success">
+        <div role="status">
+          <h2>Parkeringsplads {{ createdSpace.id }} er oprettet</h2>
+          <p>Type: {{ createdTypeLabel }}. Pladsen kan nu ses i administrationen.</p>
+        </div>
+        <div class="parking-create-actions">
+          <a class="parking-create-primary" href="admin.html">Se parkeringspladser</a>
+          <button type="button" class="parking-create-secondary" @click="resetForm">Opret en til</button>
+        </div>
+      </div>
+
+      <form v-else @submit.prevent="createSpace" :aria-busy="saving">
+        <fieldset class="parking-type-options" :disabled="saving || forbidden" aria-describedby="parking-type-hint">
+          <legend>Vælg pladstype</legend>
+          <p id="parking-type-hint" class="parking-create-hint">Vælg den type, der passer til parkeringspladsen.</p>
+          <label v-for="type in types" :key="type.value" class="parking-type-option" :class="{ 'is-selected': selectedType === type.value }">
+            <input type="radio" name="parking-type" :value="type.value" v-model="selectedType" required @change="error = ''">
+            <span>
+              <strong>{{ type.label }}</strong>
+              <span class="parking-type-description">{{ type.description }}</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <p v-if="error" class="parking-create-error" role="alert">{{ error }}</p>
+        <p v-if="saving" class="parking-create-hint" role="status">Opretter parkeringsplads…</p>
+
+        <div class="parking-create-actions">
+          <button type="submit" class="parking-create-primary" :disabled="saving || forbidden">
+            {{ saving ? 'Opretter…' : 'Opret parkeringsplads' }}
+          </button>
+          <a class="parking-create-secondary" href="admin.html">Annuller</a>
+        </div>
+      </form>
+    </section>
+  </main>
+  <noscript>Slå JavaScript til for at oprette en parkeringsplads.</noscript>
+  <p id="create-load-error" class="parking-create-error" role="alert" hidden>Siden kunne ikke indlæses. Genindlæs siden og prøv igen.</p>
+</body>
+</html>
