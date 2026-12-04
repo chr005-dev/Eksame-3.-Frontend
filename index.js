@@ -15,9 +15,16 @@ const PARKING_ROWS = [
   { key: 'row-bottom-right', label: 'Plads 41 til 45', ids: [41, 42, 43, 44, 45] },
 ];
 const SPACE_IDS = PARKING_ROWS.flatMap((row) => row.ids);
+const PARKING_TYPES = new Map([
+  ['normal', { label: 'Normal', icon: 'P' }],
+  ['el', { label: 'Elbil', icon: '⚡︎' }],
+  ['handicappet', { label: 'Handicap', icon: '♿︎' }],
+]);
 
 function emptySpaces() {
-  return SPACE_IDS.map((id) => ({ id, lastSensorLog: null, status: 'unknown' }));
+  return SPACE_IDS.map((id) => ({
+    id, typeLabel: null, typeIcon: null, lastSensorLog: null, status: 'unknown',
+  }));
 }
 
 function normalizeSpaces(records) {
@@ -26,15 +33,23 @@ function normalizeSpaces(records) {
   records.forEach((record) => {
     if (!record || typeof record !== 'object') throw new Error('Ugyldig parkeringsplads');
     const id = Number(record.id);
-    if (!SPACE_IDS.includes(id)) return;
+    if (!Number.isSafeInteger(id) || id < 1) return;
     if (byId.has(id)) throw new Error('Dubleret parkeringsplads');
+    const type = PARKING_TYPES.get(record.type);
     byId.set(id, {
       id,
+      typeLabel: type?.label ?? 'Ukendt type',
+      typeIcon: type?.icon ?? '?',
       lastSensorLog: record.lastSensorLog ?? null,
       status: record.isOccupied === true ? 'occupied' : record.isOccupied === false ? 'available' : 'unknown',
     });
   });
-  return emptySpaces().map((space) => byId.get(space.id) || space);
+  const mapSpaces = emptySpaces().map((space) => byId.get(space.id) || space);
+  const extraSpaces = [...byId.values()]
+    .filter((space) => !SPACE_IDS.includes(space.id))
+    .sort((a, b) => a.id - b.id);
+
+  return [...mapSpaces, ...extraSpaces];
 }
 
 if (!window.Vue || !window.axios) {
@@ -48,6 +63,7 @@ if (!window.Vue || !window.axios) {
       return {
         rows: PARKING_ROWS,
         spaces: emptySpaces(),
+        parkingTypes: [...PARKING_TYPES.values()],
         statusLabels: { available: 'Ledig', occupied: 'Optaget', unknown: 'Ukendt' },
         loading: false,
         auth: { username: "", password: "" },
@@ -59,8 +75,14 @@ if (!window.Vue || !window.axios) {
     },
     computed: {
       spacesById() { return Object.fromEntries(this.spaces.map((space) => [space.id, space])); },
+      extraSpaces() { return this.spaces.filter((space) => !SPACE_IDS.includes(space.id)); },
     },
     methods: {
+      spaceLabel(space) {
+        return ['Plads ' + space.id, space.typeLabel, this.statusLabels[space.status]]
+          .filter(Boolean)
+          .join(', ');
+      },
       async fetchSpaces() {
         if (this.loading) return;
         const controller = new AbortController();

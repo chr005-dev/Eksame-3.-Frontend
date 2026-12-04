@@ -569,6 +569,11 @@ h1 {
 /* ===== Statusforklaring ===================================================
    Forklaringen bliver til et kort, så status er tydelig og samtidig visuelt
    rolig i samme stil som resten af designet. */
+.overview-legends {
+  display: grid;
+  gap: var(--space-xs);
+}
+
 .status-legend {
   display: flex;
   flex-wrap: wrap;
@@ -699,6 +704,36 @@ h1 {
   line-height: 1.1;
 }
 
+.space-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.space-type-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font: 700 0.9rem/1 "Segoe UI Symbol", var(--font-family);
+}
+
+.extra-spaces {
+  margin-top: var(--space-md);
+}
+
+.extra-space-details {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 .space-status {
   font-size: 0.76rem;
   font-weight: 600;
@@ -731,6 +766,7 @@ h1 {
 }
 
 .row-right .space-number { font-size: 1.05rem; }
+.row-right .space-details { align-items: flex-end; }
 .row-right .space-status { font-size: 0.68rem; }
 
 .entrance {
