@@ -15,6 +15,7 @@ if (!sessionStorage.getItem("adminToken")) {
       return {
         types: PARKING_TYPES,
         selectedType: "",
+        spaceNumber: "",
         saving: false,
         forbidden: false,
         error: "",
@@ -37,6 +38,11 @@ if (!sessionStorage.getItem("adminToken")) {
         }
 
         this.error = "";
+        if (!Number.isInteger(this.spaceNumber) || this.spaceNumber < 1 || this.spaceNumber > 2_147_483_647) {
+          this.error = "Indtast et gyldigt pladsnummer.";
+          return;
+        }
+
         if (!this.types.some(type => type.value === this.selectedType)) {
           this.error = "Vælg en pladstype, før du opretter parkeringspladsen.";
           return;
@@ -46,11 +52,12 @@ if (!sessionStorage.getItem("adminToken")) {
         try {
           const response = await axios.post(
             CREATE_PARKING_URL,
-            { type: this.selectedType },
+            { type: this.selectedType, spaceNumber: this.spaceNumber },
             { timeout: 8000, headers: { Authorization: `Bearer ${token}` } }
           );
 
           if (!Number.isInteger(response.data?.id) || response.data.id <= 0
+            || response.data.spaceNumber !== this.spaceNumber
             || !this.types.some(type => type.value === response.data.type)) {
             throw new Error("Ugyldigt svar fra API'et");
           }
@@ -65,7 +72,9 @@ if (!sessionStorage.getItem("adminToken")) {
             this.forbidden = true;
             this.error = "Du har ikke administratoradgang til at oprette parkeringspladser.";
           } else if (status === 400) {
-            this.error = "Pladstypen blev ikke godkendt. Vælg Normal, El eller Handicap og prøv igen.";
+            this.error = "Kontrollér pladsnummeret og pladstypen, og prøv igen.";
+          } else if (status === 409) {
+            this.error = "Pladsnummeret er allerede i brug.";
           } else {
             this.error = "Oprettelsen kunne ikke bekræftes. Kontrollér administrationen, før du prøver igen, så pladsen ikke oprettes to gange.";
           }
@@ -76,6 +85,7 @@ if (!sessionStorage.getItem("adminToken")) {
       resetForm() {
         this.createdSpace = null;
         this.selectedType = "";
+        this.spaceNumber = "";
         this.error = "";
       }
     }

@@ -62,7 +62,7 @@ Vue.createApp({
       historyWeek: null,
       historyLoading: false,
       historyError: "",
-      historySpaceId: null,
+      historySpaceNumber: null,
       historyMode: "week",
       historyDate: toDateInputValue(today)
     };
@@ -159,11 +159,11 @@ Vue.createApp({
 
         // Samme ID får kun én plads i listen.
         const uniqueSpaces = new Map(
-          response.data.map(space => [space.id, space])
+          response.data.map(space => [space.id, { ...space, spaceNumber: space.spaceNumber ?? space.id }])
         );
 
         this.spaces = [...uniqueSpaces.values()]
-          .sort((a, b) => a.id - b.id);
+          .sort((a, b) => a.spaceNumber - b.spaceNumber);
 
       } catch (error) {
         this.spaces = [];
@@ -181,7 +181,7 @@ Vue.createApp({
         this.fetching = false;
       }
     },
-    async fetchHistory(id) {
+    async fetchHistory(space) {
       const token = sessionStorage.getItem("adminToken");
 
       if (!token) {
@@ -190,7 +190,7 @@ Vue.createApp({
       }
 
       const requestId = ++historyRequestId;
-      this.historySpaceId = id;
+      this.historySpaceNumber = space.spaceNumber;
       this.history = [];
       this.historyRecords = [];
       this.historyWeek = null;
@@ -201,7 +201,7 @@ Vue.createApp({
 
       try {
         const response = await axios.get(
-          `https://localhost:7054/Parking/history?id=${encodeURIComponent(id)}`,
+          `https://localhost:7054/Parking/history?id=${encodeURIComponent(space.id)}`,
           {
             timeout: 8000,
             headers: {
@@ -280,7 +280,7 @@ Vue.createApp({
     },
     closeHistory() {
       historyRequestId++;
-      this.historySpaceId = null;
+      this.historySpaceNumber = null;
     },
     statusText(isOccupied) {
       if (isOccupied === true) return "Optaget";
@@ -331,7 +331,7 @@ Vue.createApp({
         const currentStatus = this.sensorStatus(space.lastSensorLog);
         const previousStatus = this.previousSensorStatuses[space.id];
         if (previousStatus === "Online" && currentStatus === "Offline") {
-          this.notification = `Parkeringsplads ${space.id}: Sensor offline`; this.notificationUntil = Date.now() + 8000;
+          this.notification = `Parkeringsplads ${space.spaceNumber}: Sensor offline`; this.notificationUntil = Date.now() + 8000;
         }
         this.previousSensorStatuses[space.id] = currentStatus;
       }

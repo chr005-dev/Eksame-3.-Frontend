@@ -42,13 +42,13 @@
     <div class="map-scroll" tabindex="0" role="region" aria-label="Parkeringsområde">
       <div class="parking-lot">
         <div v-for="row in rows" :key="row.key" class="parking-row" :class="row.key" :aria-label="row.label" role="group">
-          <article v-for="id in row.ids" :key="id" class="parking-space"
-            :class="'space-' + spacesById[id].status" :aria-label="spaceLabel(spacesById[id])">
-            <span class="space-number">{{ id }}</span>
+          <article v-for="spaceNumber in row.numbers" :key="spaceNumber" class="parking-space"
+            :class="'space-' + spacesByNumber[spaceNumber].status" :aria-label="spaceLabel(spacesByNumber[spaceNumber])">
+            <span class="space-number">{{ spaceNumber }}</span>
             <span class="space-details">
-              <span v-if="spacesById[id].typeIcon" class="space-type-icon"
-                :title="spacesById[id].typeLabel" aria-hidden="true">{{ spacesById[id].typeIcon }}</span>
-              <span class="space-status">{{ statusLabels[spacesById[id].status] }}</span>
+              <span v-if="spacesByNumber[spaceNumber].typeIcon" class="space-type-icon"
+                :title="spacesByNumber[spaceNumber].typeLabel" aria-hidden="true">{{ spacesByNumber[spaceNumber].typeIcon }}</span>
+              <span class="space-status">{{ statusLabels[spacesByNumber[spaceNumber].status] }}</span>
             </span>
           </article>
         </div>
@@ -58,8 +58,8 @@
     <section v-if="extraSpaces.length" class="extra-spaces" aria-labelledby="extra-spaces-heading">
       <h2 id="extra-spaces-heading">Øvrige parkeringspladser</h2>
       <ul class="admin-list">
-        <li v-for="space in extraSpaces" :key="space.id">
-          <strong>Plads {{ space.id }}</strong>
+        <li v-for="space in extraSpaces" :key="space.spaceNumber">
+          <strong>Plads {{ space.spaceNumber }}</strong>
           <span class="extra-space-details">
             <span class="space-type-icon" role="img" :aria-label="space.typeLabel"
               :title="space.typeLabel">{{ space.typeIcon }}</span>

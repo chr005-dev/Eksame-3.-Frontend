@@ -70,7 +70,7 @@
               </thead>
               <tbody>
                 <tr v-for="space in spaces" :key="space.id">
-                  <td>Plads {{ space.id }}</td>
+                  <td>Plads {{ space.spaceNumber }}</td>
                   <td>
                     <span class="admin-status" :class="statusClass(space.isOccupied)">
                       {{ statusText(space.isOccupied) }}
@@ -86,7 +86,7 @@
                   </td>
                   <td>{{ formatTimestamp(space.lastSensorLog) }}</td>
                   <td>
-                    <button type="button" @click="fetchHistory(space.id)">Vis historik</button>
+                    <button type="button" @click="fetchHistory(space)">Vis historik</button>
                   </td>
                 </tr>
               </tbody>
@@ -94,10 +94,10 @@
           </div>
         </section>
 
-        <section v-if="historySpaceId !== null" class="admin-panel history-panel" aria-labelledby="history-heading">
+        <section v-if="historySpaceNumber !== null" class="admin-panel history-panel" aria-labelledby="history-heading">
           <div class="history-header">
             <h2 id="history-heading">
-              Historik for plads {{ historySpaceId }} –
+              Historik for plads {{ historySpaceNumber }} –
               {{ historyMode === "day" ? "valgt dato" : "seneste syv dage" }}
             </h2>
 

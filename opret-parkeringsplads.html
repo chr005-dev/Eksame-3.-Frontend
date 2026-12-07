@@ -27,11 +27,11 @@
 
     <section class="parking-create-card" aria-labelledby="create-heading">
       <h1 id="create-heading">Opret parkeringsplads</h1>
-      <p class="page-intro">Tilføj en ny plads til parkeringsområdet. Pladsnummeret tildeles automatisk.</p>
+      <p class="page-intro">Vælg nummeret på den fysiske parkeringsplads og dens type.</p>
 
       <div v-if="createdSpace" class="parking-create-success">
         <div role="status">
-          <h2>Parkeringsplads {{ createdSpace.id }} er oprettet</h2>
+          <h2>Parkeringsplads {{ createdSpace.spaceNumber }} er oprettet</h2>
           <p>Type: {{ createdTypeLabel }}. Pladsen kan nu ses i administrationen.</p>
         </div>
         <div class="parking-create-actions">
@@ -41,6 +41,12 @@
       </div>
 
       <form v-else @submit.prevent="createSpace" :aria-busy="saving">
+        <label class="login-field" for="space-number">
+          Pladsnummer
+          <input id="space-number" v-model.number="spaceNumber" type="number" min="1" max="2147483647"
+            step="1" required :disabled="saving || forbidden" @input="error = ''">
+        </label>
+
         <fieldset class="parking-type-options" :disabled="saving || forbidden" aria-describedby="parking-type-hint">
           <legend>Vælg pladstype</legend>
           <p id="parking-type-hint" class="parking-create-hint">Vælg den type, der passer til parkeringspladsen.</p>
