@@ -40,7 +40,9 @@ function averageParkingMinutes(records, period) {
   return completed > 0 ? totalDuration / completed / 60_000 : null;
 }
 
+const PARKING_URL = "https://localhost:7054/Parking";
 let historyRequestId = 0;
+let spacesVersion = 0;
 
 Vue.createApp({
   data() {
@@ -50,6 +52,9 @@ Vue.createApp({
       spaces: [],
       loading: true,
       error: "",
+      deleteError: "",
+      deletingSpaceId: null,
+      spaceToDelete: null,
       pollTimer: null,
       clockTimer: null,
       now: Date.now(),
@@ -62,7 +67,7 @@ Vue.createApp({
       historyWeek: null,
       historyLoading: false,
       historyError: "",
-      historySpaceNumber: null,
+      historySpace: null,
       historyMode: "week",
       historyDate: toDateInputValue(today)
     };
@@ -139,12 +144,14 @@ Vue.createApp({
         return;
       }
 
-      if (this.fetching) return; this.fetching = true;
+      if (this.fetching) return;
+      this.fetching = true;
+      const version = spacesVersion;
       this.error = "";
 
       try {
         const response = await axios.get(
-          "https://localhost:7054/Parking",
+          PARKING_URL,
           {
             timeout: 8000,
             headers: {
@@ -152,6 +159,8 @@ Vue.createApp({
             }
           }
         );
+
+        if (version !== spacesVersion) return;
 
         if (!Array.isArray(response.data)) {
           throw new Error("Ugyldigt svar fra API'et");
@@ -166,6 +175,8 @@ Vue.createApp({
           .sort((a, b) => a.spaceNumber - b.spaceNumber);
 
       } catch (error) {
+        if (version !== spacesVersion) return;
+
         this.spaces = [];
 
         if (error.response?.status === 401) {
@@ -181,6 +192,63 @@ Vue.createApp({
         this.fetching = false;
       }
     },
+    async openDeleteDialog(space) {
+      this.spaceToDelete = space;
+      await this.$nextTick();
+
+      const dialog = this.$refs.deleteDialog;
+      dialog.returnValue = "";
+      dialog.showModal();
+    },
+
+    handleDeleteDialogClose() {
+      const space = this.spaceToDelete;
+      this.spaceToDelete = null;
+
+      if (space && this.$refs.deleteDialog.returnValue === "delete") {
+        this.deleteSpace(space);
+      }
+    },
+
+    async deleteSpace(space) {
+      if (this.deletingSpaceId !== null) return;
+
+      const token = sessionStorage.getItem("adminToken");
+      if (!token) {
+        this.logout();
+        return;
+      }
+
+      this.deletingSpaceId = space.id;
+      this.deleteError = "";
+
+      try {
+        await axios.delete(`${PARKING_URL}/${space.id}`, {
+          timeout: 8000,
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        spacesVersion++;
+        this.spaces = this.spaces.filter(current => current.id !== space.id);
+
+        if (this.historySpace?.id === space.id) {
+          this.closeHistory();
+        }
+      } catch (error) {
+        const status = error.response?.status;
+        if (status === 401) {
+          this.logout();
+        } else if (status === 403) {
+          this.deleteError = "Du har ikke administratoradgang til at slette parkeringspladser.";
+        } else if (status === 404) {
+          this.deleteError = "Parkeringspladsen blev ikke fundet.";
+        } else {
+          this.deleteError = "Sletningen kunne ikke bekræftes. Kontrollér oversigten, før du prøver igen.";
+        }
+      } finally {
+        this.deletingSpaceId = null;
+      }
+    },
     async fetchHistory(space) {
       const token = sessionStorage.getItem("adminToken");
 
@@ -190,7 +258,7 @@ Vue.createApp({
       }
 
       const requestId = ++historyRequestId;
-      this.historySpaceNumber = space.spaceNumber;
+      this.historySpace = space;
       this.history = [];
       this.historyRecords = [];
       this.historyWeek = null;
@@ -201,7 +269,7 @@ Vue.createApp({
 
       try {
         const response = await axios.get(
-          `https://localhost:7054/Parking/history?id=${encodeURIComponent(space.id)}`,
+          `${PARKING_URL}/history?id=${encodeURIComponent(space.id)}`,
           {
             timeout: 8000,
             headers: {
@@ -280,7 +348,7 @@ Vue.createApp({
     },
     closeHistory() {
       historyRequestId++;
-      this.historySpaceNumber = null;
+      this.historySpace = null;
     },
     statusText(isOccupied) {
       if (isOccupied === true) return "Optaget";
