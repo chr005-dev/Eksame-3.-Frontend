@@ -45,6 +45,8 @@
         <section class="admin-panel" aria-labelledby="parking-heading">
           <h2 id="parking-heading">Registrerede parkeringspladser</h2>
 
+          <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+
           <p v-if="loading" role="status">
             Henter parkeringspladser…
           </p>
@@ -65,7 +67,7 @@
                   <th scope="col">Status</th>
                   <th scope="col">Sensorstatus</th>
                   <th scope="col">Seneste log</th>
-                  <th scope="col">Historik</th>
+                  <th scope="col">Handlinger</th>
                 </tr>
               </thead>
               <tbody>
@@ -86,18 +88,35 @@
                   </td>
                   <td>{{ formatTimestamp(space.lastSensorLog) }}</td>
                   <td>
-                    <button type="button" @click="fetchHistory(space)">Vis historik</button>
+                    <div class="admin-space-actions">
+                      <button type="button" @click="fetchHistory(space)">Vis historik</button>
+                      <button type="button" class="admin-delete-button" @click="openDeleteDialog(space)"
+                        :disabled="deletingSpaceId !== null" :aria-label="'Slet plads ' + space.spaceNumber">
+                        {{ deletingSpaceId === space.id ? 'Sletter…' : 'Slet' }}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
+
+          <dialog ref="deleteDialog" class="admin-delete-dialog" aria-labelledby="delete-dialog-title"
+            aria-describedby="delete-dialog-description" @close="handleDeleteDialogClose">
+            <h2 id="delete-dialog-title">Slet plads {{ spaceToDelete?.spaceNumber }}?</h2>
+            <p id="delete-dialog-description">Pladsen og dens parkeringshistorik bliver slettet permanent.</p>
+
+            <form method="dialog" class="admin-space-actions">
+              <button type="submit" value="cancel" autofocus>Annuller</button>
+              <button type="submit" value="delete" class="admin-delete-button">Slet plads</button>
+            </form>
+          </dialog>
         </section>
 
-        <section v-if="historySpaceNumber !== null" class="admin-panel history-panel" aria-labelledby="history-heading">
+        <section v-if="historySpace" class="admin-panel history-panel" aria-labelledby="history-heading">
           <div class="history-header">
             <h2 id="history-heading">
-              Historik for plads {{ historySpaceNumber }} –
+              Historik for plads {{ historySpace.spaceNumber }} –
               {{ historyMode === "day" ? "valgt dato" : "seneste syv dage" }}
             </h2>
 
