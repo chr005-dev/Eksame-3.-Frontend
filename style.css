@@ -592,16 +592,10 @@ h1 {
   color: var(--color-text-soft);
 }
 
-.legend-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex-shrink: 0;
+.status-legend .parking-space {
+  min-width: 84px;
+  padding: 7px 10px;
 }
-
-.legend-swatch.space-available { background: var(--color-available-text); }
-.legend-swatch.space-occupied { background: var(--color-occupied-text); }
-.legend-swatch.space-unknown { background: var(--color-unknown-text); }
 
 .map-scroll {
   overflow-x: auto;
@@ -692,10 +686,10 @@ h1 {
   transition: background-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard), transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard), border-color var(--motion-base) var(--ease-standard);
 }
 
-.parking-space:hover {
+.parking-lot .parking-space:hover {
   transform: translateY(-1px);
   box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.18), 0 6px 14px rgba(0, 0, 0, 0.12);
-  border-color: rgba(255, 255, 255, 0.42);
+  border-color: var(--status-accent, rgba(255, 255, 255, 0.42));
 }
 
 .space-number {
@@ -742,15 +736,27 @@ h1 {
 }
 
 .space-available {
-  background: rgba(34, 197, 94, 0.2);
-  color: var(--color-available-text);
-  border-color: rgba(154, 230, 180, 0.48);
+  --status-fill: #167C42;
+  --status-text: #FFFFFF;
+  --status-accent: #84ECB0;
 }
 
 .space-occupied {
-  background: rgba(239, 68, 68, 0.2);
-  color: var(--color-occupied-text);
-  border-color: rgba(252, 165, 165, 0.48);
+  --status-fill: #BD303B;
+  --status-text: #FFFFFF;
+  --status-accent: #FFAAB0;
+}
+
+.space-available,
+.space-occupied {
+  background: var(--status-fill);
+  color: var(--status-text);
+  border-color: var(--status-accent);
+}
+
+.admin-status:is(.space-available, .space-occupied) {
+  border-width: 1px;
+  border-style: solid;
 }
 
 .space-unknown {

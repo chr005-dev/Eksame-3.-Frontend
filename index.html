@@ -27,9 +27,15 @@
       </div>
       <div class="overview-legends">
         <div class="status-legend" role="group" aria-label="Forklaring af statusfarver">
-          <span class="legend-item"><span class="legend-swatch space-available"></span>Ledig</span>
-          <span class="legend-item"><span class="legend-swatch space-occupied"></span>Optaget</span>
-          <span class="legend-item"><span class="legend-swatch space-unknown"></span>Ukendt</span>
+          <span class="parking-space space-available">
+            <span class="space-status">Ledig</span>
+          </span>
+          <span class="parking-space space-occupied">
+            <span class="space-status">Optaget</span>
+          </span>
+          <span class="parking-space space-unknown">
+            <span class="space-status">Ukendt</span>
+          </span>
         </div>
         <div class="status-legend" role="group" aria-label="Forklaring af pladssymboler">
           <span v-for="type in parkingTypes" :key="type.label" class="legend-item">
@@ -63,7 +69,7 @@
           <span class="extra-space-details">
             <span class="space-type-icon" role="img" :aria-label="space.typeLabel"
               :title="space.typeLabel">{{ space.typeIcon }}</span>
-            <span>{{ statusLabels[space.status] }}</span>
+            <span class="admin-status" :class="'space-' + space.status">{{ statusLabels[space.status] }}</span>
           </span>
         </li>
       </ul>
